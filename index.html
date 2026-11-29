@@ -9542,7 +9542,8 @@ function openContAbsentWA(sid,streak){
   var now=new Date(),st=getAttendStats(s,now.getFullYear(),now.getMonth(),null);
   var msg='*URGENT ATTENDANCE ALERT*'+
     '\n\nDear Parent,'+
-    '\nYour ward *'+_studentDisplayName(s)+'* (Class '+(s.grade||'-')+') has been continuously absent from past *'+streak+' day'+(streak!==1?'s':'')+'* !!!'+
+    '\nYour ward *'+_studentDisplayName(s)+'* (Class '+(s.grade||'-')+') has been continuously absent from past *'+streak+' day'+(streak!==1?'s':'')+'*.'+
+    '\n\n*Classes are held daily. Any loss of studies due to continued absence will be the student\'s responsibility.*'+
     '\n\nThis month so far:'+
     '\n✅ Present: '+st.present+
     '\n❌ Absent: '+st.absent+
