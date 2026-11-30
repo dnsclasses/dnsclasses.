@@ -2453,6 +2453,16 @@ function _compareTestRecordStudents(a,b){
 function _sortTestRecordStudents(students){
   return (students||[]).sort(_compareTestRecordStudents);
 }
+function _testRecordSchoolName(s){
+  return String((s&&((s.school||s.schoolName||s.school_name)))||'').trim();
+}
+function _sortTestAlertStudents(students){
+  return (students||[]).sort(function(a,b){
+    var ai=a&&(a.status==='discontinued'||a.status==='inactive'),bi=b&&(b.status==='discontinued'||b.status==='inactive');
+    if(ai!==bi)return ai?1:-1;
+    return _testRecordSchoolName(a).localeCompare(_testRecordSchoolName(b),undefined,{sensitivity:'base',numeric:true});
+  });
+}
 function _sortTestRecordEntryStudents(students){
   return (students||[]).sort(function(a,b){
     var ai=(a&&a.status)==='discontinued',bi=(b&&b.status)==='discontinued';
@@ -6619,32 +6629,72 @@ function taClassChanged(){
   }
   if(wcCb)wcCb.disabled=false;
   if(forBtn){forBtn.disabled=false;forBtn.textContent='Tap to select students';forBtn.style.color='var(--txt)';}
-  var studs=db.students.filter(function(s){return (s.grade||'')===cls&&s.status!=='inactive';});
-  _sortTestRecordStudents(studs);
+  var studs=db.students.filter(function(s){return (s.grade||'')===cls;});
+  _sortTestAlertStudents(studs);
   if(!list)return;
   if(!studs.length){
-    list.innerHTML='No active students in this class';
+    list.innerHTML='No students in this class';
   } else {
-    list.innerHTML=studs.map(function(s){
-      return '<label style="display:flex;align-items:center;gap:12px;padding:11px 6px;cursor:pointer;border-bottom:1px solid var(--ibdr)">'
-        +'<input type="checkbox" class="ta-stu-cb" value="'+s.id+'" onchange="taStudentCheckChanged()" style="width:22px;height:22px;accent-color:#22c55e;flex-shrink:0">'
-        +'<span style="color:var(--txt);font-size:16px;font-weight:600">'+esc(_studentDisplayName(s))+(s.school?' <span style="color:var(--sub);font-size:13px;font-weight:400">('+esc(s.school)+')</span>':'')+'</span>'
-        +'</label>';
-    }).join('');
+    var _lastTaSchool=null,_taHtml='';
+    studs.forEach(function(s){
+      var _taSchool=_testRecordSchoolName(s),_taSchoolLabel=_taSchool||'No school specified';
+      if(_taSchool!==_lastTaSchool){
+        _taHtml+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 6px 6px;margin-top:'+( _lastTaSchool===null?'0':'8px')+';border-bottom:1px solid var(--ibdr)"><span style="display:flex;align-items:center;gap:5px;color:var(--acc);font-size:13px;font-weight:800;letter-spacing:0;text-transform:none"><span class="material-symbols-outlined" style="font-size:16px;color:var(--acc);vertical-align:-3px">school</span>'+esc(_taSchoolLabel)+'</span><input type="checkbox" class="ta-school-cb" data-ta-school="'+esc(_taSchool)+'" onclick="this.dataset.wasIndeterminate=this.indeterminate?1:0" onchange="taToggleSchool(this)" aria-label="Select all students from '+esc(_taSchoolLabel)+'" style="width:19px;height:19px;accent-color:#22c55e;flex:0 0 19px;cursor:pointer"></div>';
+        _lastTaSchool=_taSchool;
+      }
+      var _taFormer=s.status==='discontinued'||s.status==='inactive';
+      var _taStatus=s.status==='discontinued'?'LEFT':(s.status==='inactive'?'INACTIVE':'');
+      _taHtml+='<label style="display:flex;align-items:center;gap:12px;padding:11px 6px;cursor:'+(_taFormer?'not-allowed':'pointer')+';border-bottom:1px solid var(--ibdr);opacity:1">'+
+        '<input type="checkbox" class="ta-stu-cb" data-ta-school="'+esc(_taSchool)+'" data-ta-excluded="'+(_taFormer?'1':'0')+'" value="'+s.id+'" onchange="taStudentCheckChanged()"'+(_taFormer?' disabled':'')+' style="width:22px;height:22px;accent-color:#22c55e;flex-shrink:0">'+
+        '<span style="color:'+(_taFormer?'#ef4444':'var(--txt)')+';font-size:16px;font-weight:'+( _taFormer?'800':'600')+'">'+esc(_studentDisplayName(s))+(_taStatus?' <span style="font-size:10px;color:#ef4444;font-weight:900;background:rgba(239,68,68,.1);padding:2px 6px;border-radius:10px;margin-left:4px">'+_taStatus+'</span>':'')+'</span>'+
+        '</label>';
+    });
+    list.innerHTML=_taHtml;
+    taRefreshSchoolChecks();
   }
   renderTaEntries();
 }
 function taWholeClassToggled(){
   var wcCb=document.getElementById('ta-whole-class');
   _taWholeClass=wcCb.checked;
-  document.querySelectorAll('.ta-stu-cb').forEach(function(cb){cb.checked=false;cb.disabled=_taWholeClass;});
+  document.querySelectorAll('.ta-stu-cb').forEach(function(cb){cb.checked=false;cb.disabled=_taWholeClass||cb.getAttribute('data-ta-excluded')==='1';});
+  document.querySelectorAll('.ta-school-cb').forEach(function(cb){cb.checked=false;cb.indeterminate=false;cb.disabled=_taWholeClass;});
   if(_taWholeClass)_taSelectedStudents=[];
+  taRefreshSchoolChecks();
   _taUpdateForBtn();
   renderTaEntries();
+}
+function taToggleSchool(schoolCb){
+  if(!schoolCb||_taWholeClass)return;
+  var school=schoolCb.getAttribute('data-ta-school')||'';
+  var _hasSelected=false;
+  document.querySelectorAll('.ta-stu-cb').forEach(function(cb){
+    if((cb.getAttribute('data-ta-school')||'')===school&&cb.getAttribute('data-ta-excluded')!=='1'&&cb.checked)_hasSelected=true;
+  });
+  var _shouldCheck=!_hasSelected;
+  document.querySelectorAll('.ta-stu-cb').forEach(function(cb){
+    if((cb.getAttribute('data-ta-school')||'')===school&&cb.getAttribute('data-ta-excluded')!=='1')cb.checked=_shouldCheck;
+  });
+  taStudentCheckChanged();
+}
+function taRefreshSchoolChecks(){
+  document.querySelectorAll('.ta-school-cb').forEach(function(schoolCb){
+    var school=schoolCb.getAttribute('data-ta-school')||'',all=0,eligible=0,checked=0;
+    document.querySelectorAll('.ta-stu-cb').forEach(function(cb){
+      if((cb.getAttribute('data-ta-school')||'')!==school)return;
+      all++;
+      if(cb.getAttribute('data-ta-excluded')==='1')return;
+      eligible++;if(cb.checked)checked++;
+    });
+    schoolCb.checked=eligible>0&&checked===eligible;
+    schoolCb.indeterminate=checked>0&&checked<eligible;
+    schoolCb.disabled=_taWholeClass||eligible===0;
+  });
 }
 function taStudentCheckChanged(){
   var cbs=document.querySelectorAll('.ta-stu-cb:checked');
   _taSelectedStudents=Array.prototype.map.call(cbs,function(cb){return parseInt(cb.value);});
+  taRefreshSchoolChecks();
   _taUpdateForBtn();
   renderTaEntries();
 }
