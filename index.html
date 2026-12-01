@@ -14132,12 +14132,12 @@ function mockRankingsClassChanged(){
   (db.students||[]).filter(function(s){return !grade||String(s.grade||'')===String(grade);}).forEach(function(stu){
     ((db.mockExams&&db.mockExams[stu.id])||[]).filter(_mockIsCompleted).forEach(function(e){
       var label=String(e.name||'Mock Exam').trim()||'Mock Exam',key=label.toLowerCase();
-      var latest=String(e.dateGiven||e.dateChecked||e.startedAt||'');
-      if(!groups[key]||latest>groups[key].latest||(latest===groups[key].latest&&Number(e.id||0)>groups[key].id))groups[key]={label:label,latest:latest,id:Number(e.id)||0};
+      var first=String(e.dateGiven||e.dateChecked||e.startedAt||'');
+      if(!groups[key]||first<groups[key].first||(first===groups[key].first&&Number(e.id||0)<groups[key].id))groups[key]={label:label,first:first,id:Number(e.id)||0};
     });
   });
   var old=name.value;
-  name.innerHTML='<option value="">Select mock...</option>'+Object.keys(groups).sort(function(a,b){return groups[b].latest.localeCompare(groups[a].latest)||groups[b].id-groups[a].id||groups[a].label.localeCompare(groups[b].label);}).map(function(k){return '<option value="'+esc(groups[k].label)+'">'+esc(groups[k].label)+'</option>';}).join('');
+  name.innerHTML='<option value="">Select mock...</option>'+Object.keys(groups).sort(function(a,b){return groups[b].first.localeCompare(groups[a].first)||groups[b].id-groups[a].id||groups[a].label.localeCompare(groups[b].label);}).map(function(k){return '<option value="'+esc(groups[k].label)+'">'+esc(groups[k].label)+'</option>';}).join('');
   if(old&&groups[old.toLowerCase()])name.value=groups[old.toLowerCase()].label;
   _gpSync('mock-rank-name','mock-rank-name-btn');
   renderMockRankings();
