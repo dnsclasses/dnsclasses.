@@ -1104,14 +1104,14 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   <button onclick="closeM('ta-class-modal')" style="margin-top:12px;padding:11px;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-weight:bold;font-size:14px;flex-shrink:0">Cancel</button>
 </div></div>
 
-<div id="ta-student-modal" class="modal hidden" onclick="closeM('ta-student-modal')" style="z-index:20000">
-<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;max-height:75vh;display:flex;flex-direction:column">
+<div id="ta-student-modal" class="modal hidden" onclick="closeM('ta-student-modal')" style="z-index:20000;touch-action:pan-y">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;max-height:75vh;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y">
   <div style="font-weight:bold;font-size:16px;color:var(--acc);margin-bottom:12px;flex-shrink:0"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">person</span>Select Students</div>
   <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ibdr);border-radius:14px;background:var(--ibg);margin-bottom:10px;flex-shrink:0">
     <input type="checkbox" id="ta-whole-class" onchange="taWholeClassToggled()" style="width:18px;height:18px;accent-color:#22c55e">
     <label for="ta-whole-class" style="font-size:14px;font-weight:bold;color:var(--txt);cursor:pointer"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px">groups</span>Whole Class</label>
   </div>
-  <div id="ta-student-list" style="overflow-y:auto;flex:1;border:1px solid var(--ibdr);border-radius:14px;padding:8px;background:var(--ibg);color:var(--sub);font-size:13px">Select class first</div>
+  <div id="ta-student-list" style="overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;border:1px solid var(--ibdr);border-radius:14px;padding:8px;background:var(--ibg);color:var(--sub);font-size:13px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:scroll-position">Select class first</div>
   <button onclick="closeTaStudentPicker()" style="margin-top:12px;padding:11px;border-radius:14px;border:none;background:var(--btn);color:var(--btntxt);font-weight:bold;font-size:14px;flex-shrink:0">Done</button>
 </div></div>
 
@@ -1166,15 +1166,15 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   </div>
 </div></div>
 
-<div id="ta-chapter-modal" class="modal hidden" onclick="closeM('ta-chapter-modal')" style="z-index:20000">
-<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;max-height:75vh;display:flex;flex-direction:column">
+<div id="ta-chapter-modal" class="modal hidden" onclick="closeM('ta-chapter-modal')" style="z-index:20000;touch-action:pan-y">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;max-height:75vh;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y">
   <div style="font-weight:bold;font-size:16px;color:var(--acc);margin-bottom:12px;flex-shrink:0"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">menu_book</span>Select Chapter</div>
-  <div id="ta-chapter-list" style="overflow-y:auto;flex:1"></div>
+  <div id="ta-chapter-list" style="overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:scroll-position"></div>
   <button onclick="closeM('ta-chapter-modal')" style="margin-top:12px;padding:11px;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-weight:bold;font-size:14px;flex-shrink:0">Cancel</button>
 </div></div>
 
 <div id="testalert-modal" class="modal hidden" onclick="closeM('testalert-modal')">
-<div class="mbox" onclick="event.stopPropagation()" style="max-width:480px">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:480px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <div style="font-weight:bold;font-size:16px;color:var(--wa-green)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px;margin-right:4px">campaign</span>Test Alert Generator</div>
     <button onclick="closeM('testalert-modal')" style="background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer">&#x2715;</button>
@@ -1205,7 +1205,7 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
     <label class="flabel" style="margin:0">PREVIEW</label>
     <span id="ta-edit-hint" onclick="_taRegeneratePreview()" style="font-size:11px;color:var(--sub);cursor:pointer">Tap to edit</span>
   </div>
-  <textarea id="ta-preview" oninput="_taManuallyEdited=true;document.getElementById('ta-edit-hint').textContent='Editing \u2014 tap \ud83d\udd04 to regenerate'" style="width:100%;background:var(--ibg);border:1px solid var(--ibdr);border-radius:14px;padding:12px;font-size:13px;white-space:pre-wrap;color:var(--txt);margin-bottom:14px;line-height:1.5;font-family:inherit;resize:vertical;min-height:140px;box-sizing:border-box"></textarea>
+  <textarea id="ta-preview" oninput="_taManuallyEdited=true;this.style.height='auto';this.style.height=this.scrollHeight+'px';document.getElementById('ta-edit-hint').textContent='Editing \u2014 tap \ud83d\udd04 to regenerate'" style="width:100%;background:var(--ibg);border:1px solid var(--ibdr);border-radius:14px;padding:12px;font-size:13px;white-space:pre-wrap;color:var(--txt);margin-bottom:14px;line-height:1.5;font-family:inherit;resize:none;overflow-y:hidden;min-height:140px;box-sizing:border-box"></textarea>
   <button onclick="sendTestAlert()" style="width:100%;padding:13px;border-radius:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:bold;font-size:15px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 32 32" style="flex-shrink:0"><path fill="#fff" d="M23.47 8.52A10.9 10.9 0 0016.02 5.4c-6.03 0-10.94 4.9-10.94 10.94 0 1.93.5 3.8 1.46 5.46L5 27l5.35-1.4a10.93 10.93 0 005.66 1.55h.005c6.03 0 10.94-4.9 10.94-10.94 0-2.92-1.14-5.67-3.2-7.73zm-7.45 16.83h-.004a9.08 9.08 0 01-4.63-1.27l-.33-.2-3.17.83.85-3.09-.22-.32a9.07 9.07 0 01-1.4-4.86c0-5.02 4.09-9.11 9.12-9.11 2.43 0 4.72.95 6.44 2.67a9.05 9.05 0 012.67 6.45c0 5.03-4.09 9.1-9.32 9.1zm5-6.83c-.28-.14-1.63-.8-1.88-.9-.25-.09-.44-.14-.62.14-.18.28-.72.9-.88 1.08-.16.19-.32.21-.6.07-.28-.14-1.17-.43-2.23-1.38-.82-.73-1.38-1.64-1.54-1.92-.16-.28-.02-.43.12-.57.13-.13.28-.33.42-.5.14-.16.19-.28.28-.47.09-.19.05-.35-.02-.5-.07-.14-.62-1.51-.85-2.07-.23-.55-.46-.47-.62-.48h-.53c-.19 0-.5.07-.76.35-.26.28-1 .97-1 2.36 0 1.39 1.02 2.74 1.16 2.93.14.19 2.01 3.06 4.86 4.29.68.29 1.21.47 1.62.6.68.22 1.31.19 1.8.11.55-.08 1.68-.69 1.92-1.35.24-.66.24-1.23.17-1.35-.07-.12-.25-.19-.53-.32z"/></svg> Send on WhatsApp</button>
 </div></div>
 
@@ -6786,16 +6786,27 @@ function _taNextTno(chapterName){
     var cls=(document.getElementById('ta-class')||{}).value;
     if(!cls||!chapterName)return'';
     var used=new Set();
+    var normChapter=function(v){
+      return String(v||'').replace(/\s+/g,' ').trim().replace(/^Ch(?:apter)?\.?\s*\d+\s*[-–—:]?\s*/i,'').replace(/\s+(?:TEST\s*)?T\d+\s*$/i,'').trim().toLowerCase();
+    };
+    var wanted=normChapter(chapterName);
     (db.students||[]).forEach(function(s){
       if(String(s.grade||'')===String(cls)){
         var cp=(db.progress&&db.progress[s.id]&&db.progress[s.id][chapterName])||{};
         Object.keys(cp).forEach(function(t){used.add(t);});
       }
     });
-    for(var n=1;n<=20;n++){
-      if(!used.has('T'+n))return'T'+n;
-    }
-    return'T1';
+    var highest=0;
+    used.forEach(function(t){var m=String(t).match(/^T(\d+)$/i);if(m)highest=Math.max(highest,Number(m[1]));});
+    (_taEntries||[]).forEach(function(entry){
+      (entry.topics||[]).forEach(function(topic){
+        if(normChapter(topic)!==wanted)return;
+        var assigned=entry.topicTnos&&entry.topicTnos[topic];
+        var m=String(assigned||'').match(/^T(\d+)$/i);
+        if(m)highest=Math.max(highest,Number(m[1]));
+      });
+    });
+    return'T'+(highest+1);
   }catch(e){return'';}
 }
 var _taTnoPending=null;
@@ -6953,7 +6964,11 @@ function buildTestAlertMessage(){
 var _taManuallyEdited=false;
 function renderTestAlertPreview(){
   var prev=document.getElementById('ta-preview');
-  if(prev&&!_taManuallyEdited)prev.value=buildTestAlertMessage();
+  if(prev&&!_taManuallyEdited){
+    prev.value=buildTestAlertMessage();
+    prev.style.height='auto';
+    prev.style.height=Math.max(140,prev.scrollHeight)+'px';
+  }
 }
 function _taRegeneratePreview(){
   var prev=document.getElementById('ta-preview');
