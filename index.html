@@ -1173,8 +1173,8 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   <button onclick="closeM('ta-chapter-modal')" style="margin-top:12px;padding:11px;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-weight:bold;font-size:14px;flex-shrink:0">Cancel</button>
 </div></div>
 
-<div id="testalert-modal" class="modal hidden" onclick="closeM('testalert-modal')">
-<div class="mbox" onclick="event.stopPropagation()" style="max-width:480px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y">
+<div id="testalert-modal" class="modal hidden" onclick="closeM('testalert-modal')" style="touch-action:pan-y;overflow:hidden;overscroll-behavior:contain">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:480px;max-height:calc(100vh - 28px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;will-change:scroll-position">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <div style="font-weight:bold;font-size:16px;color:var(--wa-green)"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px;margin-right:4px">campaign</span>Test Alert Generator</div>
     <button onclick="closeM('testalert-modal')" style="background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer">&#x2715;</button>
