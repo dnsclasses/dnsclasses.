@@ -11971,6 +11971,20 @@ function openCatModal(target){
   _catPickerTarget=target||'exp';
   var list=document.getElementById('cat-picker-list');
   if(!list)return;
+  if(!list.dataset.directTouchScroll){
+    var _catTouchY=0,_catTouchActive=false;
+    list.addEventListener('touchstart',function(ev){
+      if(ev.touches&&ev.touches.length===1){_catTouchY=ev.touches[0].clientY;_catTouchActive=true;}
+    },{passive:true});
+    list.addEventListener('touchmove',function(ev){
+      if(!_catTouchActive||!ev.touches||ev.touches.length!==1)return;
+      var y=ev.touches[0].clientY,dy=_catTouchY-y;
+      if(Math.abs(dy)>0){list.scrollTop+=dy;_catTouchY=y;ev.preventDefault();}
+    },{passive:false});
+    list.addEventListener('touchend',function(){_catTouchActive=false;},{passive:true});
+    list.addEventListener('touchcancel',function(){_catTouchActive=false;},{passive:true});
+    list.dataset.directTouchScroll='1';
+  }
   var cats=(db.manager&&db.manager.categories)||[];
   list.innerHTML='';
   cats.forEach(function(c){
@@ -13900,7 +13914,7 @@ function renderMockTimerAlerts(){
   if(expired.length){
     h+='<div style="margin-top:'+(running.length||paused.length?'8px':'0')+';padding:12px;border-radius:16px;background:'+dashRedBg+';border:2px solid '+dashRedBorder+';animation:mockExpiredBlink 1s infinite">';
     h+='<div style="display:flex;align-items:center;gap:7px;color:'+dashRed+';font-size:14px;font-weight:900;margin-bottom:8px"><span class="material-symbols-outlined" style="font-size:20px">alarm</span>MOCK TIMER FINISHED ('+expired.length+')</div>';
-    expired.forEach(function(row){h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(239,68,68,.25)"><div style="min-width:0"><div style="font-weight:800;color:var(--txt);overflow-wrap:anywhere">'+esc(_studentDisplayName(row.stu))+'</div><div style="font-size:11px;color:var(--sub)">'+(row.e.name?esc(row.e.name):'Mock')+' · Time is up</div></div><button onclick="openExpiredMock('+row.stu.id+','+row.e.id+')" style="padding:7px 10px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer">VIEW MOCK</button></div>';});
+    expired.forEach(function(row){h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(239,68,68,.25)"><div style="min-width:0"><div style="font-weight:800;color:var(--txt);overflow-wrap:anywhere">'+esc(_studentDisplayName(row.stu))+( _mockNextPaperReady(row.stu.id)?'<span title="Next paper prepared" aria-label="Next paper prepared" style="display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#22c55e;vertical-align:middle;box-shadow:0 0 0 1px rgba(34,197,94,.25)"></span>':'')+'</div><div style="font-size:11px;color:var(--sub)">'+(row.e.name?esc(row.e.name):'Mock')+' · Time is up</div></div><button onclick="openExpiredMock('+row.stu.id+','+row.e.id+')" style="padding:7px 10px;border-radius:9px;border:none;background:#ef4444;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer">VIEW MOCK</button></div>';});
     h+='</div>';
   }
   wrap.innerHTML=h;
@@ -14057,8 +14071,21 @@ function mockAddExam(){
   if(_mockEditId){
     var _ex=db.mockExams[sid].find(function(e){return e.id===_mockEditId;});
     if(_ex){
+      var _oldDuration=Number(_ex.durationMinutes)||0;
+      var _wasExpiredOngoing=!_mockIsCompleted(_ex)&&_mockRemainingSeconds(_ex)===0;
       _ex.name=mockName;_ex.marks=marks;_ex.total=mm;_ex.dateGiven=dateGiven;_ex.dateChecked=dateChecked;_ex.durationMinutes=duration;
-      if(_mockIsCompleted(_ex))delete _ex.startedAt;
+      if(_mockIsCompleted(_ex)){
+        delete _ex.startedAt;
+        delete _ex.endsAt;
+        delete _ex.remainingSeconds;
+      }else if(_wasExpiredOngoing&&duration!==_oldDuration){
+        _ex.startedAt=Date.now();
+        _ex.endsAt=Date.now()+duration*60000;
+        _ex.timerState='running';
+        delete _ex.remainingSeconds;
+        delete _ex.dashboardHidden;
+        delete _mockAlarmPlayed[sid+'-'+_ex.id];
+      }
     }
     _mockEditId=null;
     showToast('Mock exam updated!');
@@ -18799,13 +18826,13 @@ function editHwChart(idx){
 </div>
 
 <!-- Category Picker Modal -->
-<div id="cat-picker-modal" class="modal hidden" style="z-index:20000" onclick="closeCatModal()">
-<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;max-height:75vh;display:flex;flex-direction:column;padding:0">
+<div id="cat-picker-modal" class="modal hidden" style="z-index:20000;touch-action:pan-y!important;overflow:hidden" onclick="closeCatModal()">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:380px;width:100%;height:75vh;max-height:75vh;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;touch-action:pan-y!important;overscroll-behavior:contain">
   <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--bdr);background:var(--card);flex-shrink:0">
     <span style="font-size:16px;font-weight:700;color:var(--acc)">Select Category</span>
     <button onclick="closeCatModal()" style="background:var(--ibg);border:1px solid var(--ibdr);border-radius:14px;padding:6px 12px;color:var(--txt);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation">Cancel</button>
   </div>
-  <div id="cat-picker-list" style="overflow-y:auto;flex:1;background:var(--card);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y"></div>
+  <div id="cat-picker-list" style="overflow-y:scroll;overflow-x:hidden;flex:1;height:0;min-height:0;background:var(--card);-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y!important;will-change:scroll-position;pointer-events:auto"></div>
 </div></div>
 
 <!-- Month Picker Modal -->
