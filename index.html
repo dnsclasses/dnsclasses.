@@ -14078,6 +14078,11 @@ function mockAddExam(){
         delete _ex.startedAt;
         delete _ex.endsAt;
         delete _ex.remainingSeconds;
+      }else if(_ex.timerState==='paused'&&duration!==_oldDuration){
+        _ex.remainingSeconds=duration*60;
+        _ex.timerState='paused';
+        delete _ex.startedAt;
+        delete _ex.endsAt;
       }else if(_wasExpiredOngoing&&duration!==_oldDuration){
         _ex.startedAt=Date.now();
         _ex.endsAt=Date.now()+duration*60000;
