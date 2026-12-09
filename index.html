@@ -14067,6 +14067,7 @@ function mockAddExam(){
   if(isNaN(duration)||duration<1){showToast('Enter a valid timer duration in minutes',true);return;}
   if((marks===null)!==(!dateChecked)){showToast('Add both marks and the checked date to complete the mock, or leave both blank to save it as ongoing',true);return;}
   pushUndo();
+  var _pausedDurationChanged=false;
   if(!db.mockExams[sid])db.mockExams[sid]=[];
   if(_mockEditId){
     var _ex=db.mockExams[sid].find(function(e){return e.id===_mockEditId;});
@@ -14083,6 +14084,7 @@ function mockAddExam(){
         _ex.timerState='paused';
         delete _ex.startedAt;
         delete _ex.endsAt;
+        _pausedDurationChanged=true;
       }else if(_wasExpiredOngoing&&duration!==_oldDuration){
         _ex.startedAt=Date.now();
         _ex.endsAt=Date.now()+duration*60000;
@@ -14110,6 +14112,7 @@ function mockAddExam(){
   _mockSyncMarksMax();
   _mockResetButton();
   _refreshAllMockViews(sid);
+  if(_pausedDurationChanged)setTimeout(function(){renderAllOngoingMocks();renderMockTimerAlerts();renderMockList(sid);},0);
 }
 function _mockResetButton(){
   var btn=document.getElementById('mock-submit-btn');
