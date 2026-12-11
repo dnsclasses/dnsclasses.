@@ -6525,6 +6525,22 @@ function openGenericPicker(selectId){
   if(titleEl)titleEl.textContent=(prevLabel&&prevLabel.tagName==='LABEL')?prevLabel.textContent:'Select';
   if(!opts.length){
     listEl.innerHTML='<div style="text-align:center;color:var(--sub);padding:20px;font-size:13px">No options available.</div>';
+  } else if(selectId==='pg-student'){
+    var pgHtml='',pgSchool='';
+    opts.forEach(function(o){
+      var school=o.getAttribute('data-school')||'School not specified';
+      if(school!==pgSchool){
+        pgSchool=school;
+        pgHtml+='<div style="display:flex;align-items:center;padding:8px 4px 5px;margin-top:'+(pgHtml?'10px':'0')+';color:var(--acc);font-size:13px;font-weight:800;border-bottom:1px solid var(--ibdr)">'+esc(school)+'</div>';
+      }
+      var pgStatus=o.getAttribute('data-status');
+      var pgFormer=pgStatus==='discontinued'||pgStatus==='inactive';
+      pgHtml+='<div data-gpval="'+esc(o.value)+'" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin:6px 0 0;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);cursor:pointer;color:'+(pgFormer?'#ef4444':'var(--txt)')+';font-size:14px;font-weight:'+(pgFormer?'800':'600')+';'+(pgFormer?'pointer-events:none;opacity:1;':'')+'">'+esc(o.textContent)+(pgFormer?'<span style="font-size:12px;color:#ef4444">Inactive</span>':'<span style="color:var(--sub);font-size:16px">\u203a</span>')+'</div>';
+    });
+    listEl.innerHTML=pgHtml;
+    listEl.querySelectorAll('[data-gpval]').forEach(function(it){
+      it.addEventListener('click',function(){pickGenericOption(selectId,it.getAttribute('data-gpval'));});
+    });
   } else {
     listEl.innerHTML=opts.map(function(o){
       var _gpStatus=o.getAttribute('data-status');
@@ -14427,15 +14443,11 @@ function pgLoadStudents(){
   el.innerHTML='<option value="">Select student</option>';
   if(!cls){el.disabled=true;_gpSync('pg-student','pg-student-btn');return;}
   var studs=db.students.filter(function(s){return (s.grade||'')===cls;});
-  studs.sort(function(a,b){
-    var aLeft=a.status==='discontinued'||a.status==='inactive';
-    var bLeft=b.status==='discontinued'||b.status==='inactive';
-    if(aLeft!==bLeft)return aLeft?1:-1;
-    return _compareTestRecordStudents(a,b);
-  });
+  _sortTestAlertStudents(studs);
   studs.forEach(function(s){
     var isFormer=s.status==='discontinued'||s.status==='inactive';
-    el.innerHTML+='<option value="'+s.id+'"'+(isFormer?' data-status="'+s.status+'"':'')+'>'+esc(_studentDisplayName(s))+'</option>';
+    var school=_testRecordSchoolName(s);
+    el.innerHTML+='<option value="'+s.id+'" data-school="'+esc(school)+'"'+(isFormer?' data-status="'+s.status+'"':'')+'>'+esc(_studentDisplayName(s))+'</option>';
   });
   el.disabled=!studs.length;
   _gpSync('pg-student','pg-student-btn');
@@ -17418,27 +17430,60 @@ function hwSaveToDashboard(){
     _hwSaveToDashboard(canvas);
   });
 }
+function _hwChartDedupeKey(preview,fromDate,endDate,dataOverride){
+  try{
+    return JSON.stringify({
+      name:preview.dataset.name||'',
+      cls:preview.dataset.cls||'',
+      school:preview.dataset.school||'',
+      subject:preview.dataset.subject||'',
+      fromDate:fromDate||'',
+      endDate:endDate||'',
+      count:parseInt(preview.dataset.count||'0'),
+      hwData:dataOverride!==undefined?dataOverride:(_hwSavedData||[])
+    });
+  }catch(e){
+    return [preview.dataset.name||'',preview.dataset.cls||'',preview.dataset.school||'',preview.dataset.subject||'',fromDate||'',endDate||''].join('|');
+  }
+}
 function _hwSaveToDashboard(canvas){
   try{
     var preview=document.getElementById('prn-hw-preview');
     var dataUrl=canvas.toDataURL('image/png');
     var now=new Date();
+    var fromDate=document.getElementById('prn-hw-from').value||'';
+    var endDate=preview.dataset.to||'';
+    var dedupeKey=_hwChartDedupeKey(preview,fromDate,endDate);
     var entry={
       id:'hw_'+now.getTime(),
       name:preview.dataset.name||'',
       cls:preview.dataset.cls||'',
       school:preview.dataset.school||'',
       subject:preview.dataset.subject||'',
-      fromDate:document.getElementById('prn-hw-from').value||'',
-      endDate:preview.dataset.to||'',
+      fromDate:fromDate,
+      endDate:endDate,
       count:parseInt(preview.dataset.count||'0'),
       hwData:JSON.parse(JSON.stringify(_hwSavedData)),
       createdAt:now.toISOString(),
+      dedupeKey:dedupeKey,
       imgData:dataUrl
     };
     if(!db.settings)db.settings={};
     if(!db.settings.savedHwCharts)db.settings.savedHwCharts=[];
-    db.settings.savedHwCharts.unshift(entry);
+    var charts=db.settings.savedHwCharts;
+    var existingIdx=charts.findIndex(function(old){
+      if(old.dedupeKey)return old.dedupeKey===dedupeKey;
+      return _hwChartDedupeKey({dataset:{
+        name:old.name||'',cls:old.cls||'',school:old.school||'',subject:old.subject||'',count:String(old.count||0)
+      }},old.fromDate||'',old.endDate||'',old.hwData||[])===dedupeKey;
+    });
+    if(existingIdx>=0){
+      entry.id=charts[existingIdx].id||entry.id;
+      entry.createdAt=charts[existingIdx].createdAt||entry.createdAt;
+      charts[existingIdx]=entry;
+    }else{
+      charts.unshift(entry);
+    }
     saveDB();
     _updateDashHwCount();
     
