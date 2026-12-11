@@ -14079,6 +14079,9 @@ function mockAddExam(){
         delete _ex.startedAt;
         delete _ex.endsAt;
         delete _ex.remainingSeconds;
+        if(db.settings&&db.settings.mockNextPaperPrepared){
+          delete db.settings.mockNextPaperPrepared[String(sid)];
+        }
       }else if(_ex.timerState==='paused'&&duration!==_oldDuration){
         _ex.remainingSeconds=duration*60;
         _ex.timerState='paused';
@@ -14345,6 +14348,7 @@ function renderMockList(sid){
   var ac=getMockAchievements(sid);
   var completed=orderedList.filter(_mockIsCompleted);
   var h='';
+  h+='<button type="button" onclick="openStudentPrintables('+Number(sid)+')" style="width:100%;padding:9px 12px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(99,102,241,.45);background:rgba(99,102,241,.12);color:#6366f1;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px">print</span>Open Student Printables</button>';
   if(orderedList.length){
     h+='<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">';
     h+='<div style="background:var(--card);border:1px solid var(--ibdr);border-radius:14px;padding:8px 14px;text-align:center"><div style="font-size:18px;font-weight:800;color:var(--acc)">'+ac.count+'</div><div style="font-size:10px;color:var(--sub);font-weight:700">MOCKS</div></div>';
@@ -14392,6 +14396,22 @@ function renderMockList(sid){
     h='<div style="text-align:center;color:var(--sub);padding:30px 0;font-size:13px">No mock exams recorded yet</div>';
   }
   wrap.innerHTML=h;
+}
+function openStudentPrintables(sid){
+  var stu=(db.students||[]).find(function(s){return Number(s.id)===Number(sid);});
+  if(!stu){showToast('Student not found',true);return;}
+  go('printables');
+  setPrnMode('mock');
+  var clsEl=document.getElementById('prn-mock-class');
+  var stuEl=document.getElementById('prn-mock-student');
+  if(!clsEl||!stuEl){showToast('Printables could not be loaded',true);return;}
+  clsEl.value=stu.grade||'';
+  prnMockClassChanged();
+  stuEl.value=String(stu.id);
+  _gpSync('prn-mock-class','prn-mock-class-btn');
+  _gpSync('prn-mock-student','prn-mock-student-btn');
+  renderPrnMock();
+  showToast('Student printable loaded');
 }
 function pgLoadStudents(){
   var cls=document.getElementById('pg-class').value;
