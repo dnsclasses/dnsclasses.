@@ -1122,7 +1122,7 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
     <input type="checkbox" id="hw-whole-class" onchange="hwWholeClassToggled()" style="width:18px;height:18px;accent-color:#22c55e">
     <label for="hw-whole-class" style="font-size:14px;font-weight:bold;color:var(--txt);cursor:pointer"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px">groups</span>Whole Class</label>
   </div>
-  <div id="hw-student-list" style="overflow-y:auto;flex:1;border:1px solid var(--ibdr);border-radius:14px;padding:8px;background:var(--ibg);color:var(--sub);font-size:13px">Select class first</div>
+  <div id="hw-student-list" style="overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;border:1px solid var(--ibdr);border-radius:14px;padding:8px;background:var(--ibg);color:var(--sub);font-size:13px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;will-change:scroll-position">Select class first</div>
   <button onclick="closeM('hw-student-modal')" style="margin-top:12px;padding:11px;border-radius:14px;border:none;background:var(--btn);color:var(--btntxt);font-weight:bold;font-size:14px;flex-shrink:0">Done</button>
 </div></div>
 
@@ -6941,7 +6941,12 @@ function _alertChapterLabel(chapter,grade,school){
   return original;
 }
 function _alertTopicsText(topics,reminder){
-  return (topics||[]).map(function(topic){return _alertChapterLabel(topic,reminder&&reminder.cls,reminder&&reminder.school);}).join(' + ');
+  return (topics||[]).map(function(topic,idx){
+    var label=_alertChapterLabel(topic,reminder&&reminder.cls,reminder&&reminder.school);
+    var savedNo=idx===0&&reminder&&String(reminder.testNo||'').trim();
+    if(savedNo&&!/\bT\d+\s*$/i.test(label))label+=' '+savedNo.toUpperCase();
+    return label;
+  }).join(' + ');
 }
 
 function buildTestAlertMessage(){
@@ -16823,6 +16828,7 @@ function _hwSyncTestToDash(i){
     id: 'tr-hw-' + i + '-' + Date.now(),
     date: isoDate,
     topics: [dashTopic],
+    testNo: data.tno||'',
     forWho: forWho,
     cls: cls,
     isStudent: !_hwWholeClass && _hwSelectedStudents.length > 0,
@@ -16853,8 +16859,24 @@ function _hwSyncTestToDash(i){
     _hwAutoSizeCell(inp);
   }
 
-  showToast('Test synced to Dashboard!');
-  if(typeof renderDashTests === 'function') renderDashTests();
+  if(arguments.length<2||arguments[1]!==true){
+    showToast('Test synced to Dashboard!');
+    if(typeof renderDashTests === 'function') renderDashTests();
+  }
+}
+function _hwSyncAllTestsToDash(){
+  var preview=document.getElementById('prn-hw-preview');
+  var count=preview?parseInt(preview.dataset.count||'0'):0;
+  var synced=0;
+  for(var i=0;i<count;i++){
+    var data=_hwSmartTestData[i];
+    if(data&&data.chapter&&data.tno){
+      _hwSyncTestToDash(i,true);
+      synced++;
+    }
+  }
+  if(synced&&typeof renderDashTests==='function')renderDashTests();
+  return synced;
 }
 function _hwAutoSizeCell(el){
   if(!el)return;
@@ -16928,35 +16950,80 @@ function hwClassChanged(){
   // Enable student selection only after class is selected
   if(wcCb)wcCb.disabled=false;
   if(forBtn){forBtn.disabled=false;forBtn.textContent='Tap to select students';forBtn.style.color='var(--txt)';}
-  var studs=db.students.filter(function(s){return (s.grade||'')===cls&&s.status!=='inactive';});
-  studs.sort(function(a,b){return a.name.localeCompare(b.name);});
+  // Match the Test Alert/Test Record picker: active students first, grouped
+  // by school, with inactive/left students retained at the bottom in red.
+  var studs=db.students.filter(function(s){return (s.grade||'')===cls;});
+  _sortTestAlertStudents(studs);
   _hwAutofillSchool(studs);
   if(!list)return;
   if(!studs.length){
-    list.innerHTML='No active students in this class';
+    list.innerHTML='No students in this class';
   } else {
-    list.innerHTML=studs.map(function(s){
-      return '<label style="display:flex;align-items:center;gap:12px;padding:11px 6px;cursor:pointer;border-bottom:1px solid var(--ibdr)">'
-        +'<input type="checkbox" class="hw-stu-cb" value="'+s.id+'" onchange="hwStudentCheckChanged()" style="width:22px;height:22px;accent-color:#22c55e;flex-shrink:0">'
-        +'<span style="color:var(--txt);font-size:16px;font-weight:600">'+esc(_studentDisplayName(s))+(s.school?' <span style="color:var(--sub);font-size:13px;font-weight:400">('+esc(s.school)+')</span>':'')+'</span>'
-        +'</label>';
-    }).join('');
+    var lastSchool=null,html='';
+    studs.forEach(function(s){
+      var school=_testRecordSchoolName(s),schoolLabel=school||'No school specified';
+      if(school!==lastSchool){
+        html+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 6px 6px;margin-top:'+(lastSchool===null?'0':'8px')+';border-bottom:1px solid var(--ibdr)">'+
+          '<span style="display:flex;align-items:center;gap:5px;color:var(--acc);font-size:13px;font-weight:800"><span class="material-symbols-outlined" style="font-size:16px;color:var(--acc);vertical-align:-3px">school</span>'+esc(schoolLabel)+'</span>'+ 
+          '<input type="checkbox" class="hw-school-cb" data-hw-school="'+esc(school)+'" onclick="this.dataset.wasIndeterminate=this.indeterminate?1:0" onchange="hwToggleSchool(this)" aria-label="Select all students from '+esc(schoolLabel)+'" style="width:19px;height:19px;accent-color:#22c55e;flex:0 0 19px;cursor:pointer"></div>';
+        lastSchool=school;
+      }
+      var former=s.status==='discontinued'||s.status==='inactive';
+      var statusLabel=s.status==='discontinued'?'LEFT':(s.status==='inactive'?'INACTIVE':'');
+      html+='<label style="display:flex;align-items:center;gap:12px;padding:11px 6px;cursor:'+(former?'not-allowed':'pointer')+';border-bottom:1px solid var(--ibdr);opacity:1">'+
+        '<input type="checkbox" class="hw-stu-cb" data-hw-school="'+esc(school)+'" data-hw-excluded="'+(former?'1':'0')+'" value="'+s.id+'" onchange="hwStudentCheckChanged()"'+(former?' disabled':'')+' style="width:22px;height:22px;accent-color:#22c55e;flex-shrink:0">'+
+        '<span style="color:'+(former?'#ef4444':'var(--txt)')+';font-size:16px;font-weight:'+(former?'800':'600')+'">'+esc(_studentDisplayName(s))+(statusLabel?' <span style="font-size:10px;color:#ef4444;font-weight:900;background:rgba(239,68,68,.1);padding:2px 6px;border-radius:10px;margin-left:4px">'+statusLabel+'</span>':'')+'</span>'+ 
+        '</label>';
+    });
+    list.innerHTML=html;
+    hwRefreshSchoolChecks();
   }
 }
 
 function hwWholeClassToggled(){
   var wcCb=document.getElementById('hw-whole-class');
   _hwWholeClass=wcCb.checked;
-  document.querySelectorAll('.hw-stu-cb').forEach(function(cb){cb.checked=false;cb.disabled=_hwWholeClass;});
+  document.querySelectorAll('.hw-stu-cb').forEach(function(cb){cb.checked=false;cb.disabled=_hwWholeClass||cb.getAttribute('data-hw-excluded')==='1';});
+  document.querySelectorAll('.hw-school-cb').forEach(function(cb){cb.checked=false;cb.indeterminate=false;cb.disabled=_hwWholeClass;});
   if(_hwWholeClass)_hwSelectedStudents=[];
+  hwRefreshSchoolChecks();
   _hwUpdateForBtn();
   _hwAutofillSchool();
   syncHwChartLive();
 }
 
+function hwToggleSchool(schoolCb){
+  if(!schoolCb||_hwWholeClass)return;
+  var school=schoolCb.getAttribute('data-hw-school')||'';
+  var hasSelected=false;
+  document.querySelectorAll('.hw-stu-cb').forEach(function(cb){
+    if((cb.getAttribute('data-hw-school')||'')===school&&cb.getAttribute('data-hw-excluded')!=='1'&&cb.checked)hasSelected=true;
+  });
+  var shouldCheck=!hasSelected;
+  document.querySelectorAll('.hw-stu-cb').forEach(function(cb){
+    if((cb.getAttribute('data-hw-school')||'')===school&&cb.getAttribute('data-hw-excluded')!=='1')cb.checked=shouldCheck;
+  });
+  hwStudentCheckChanged();
+}
+
+function hwRefreshSchoolChecks(){
+  document.querySelectorAll('.hw-school-cb').forEach(function(schoolCb){
+    var school=schoolCb.getAttribute('data-hw-school')||'',eligible=0,checked=0;
+    document.querySelectorAll('.hw-stu-cb').forEach(function(cb){
+      if((cb.getAttribute('data-hw-school')||'')!==school)return;
+      if(cb.getAttribute('data-hw-excluded')==='1')return;
+      eligible++;if(cb.checked)checked++;
+    });
+    schoolCb.checked=eligible>0&&checked===eligible;
+    schoolCb.indeterminate=checked>0&&checked<eligible;
+    schoolCb.disabled=_hwWholeClass||eligible===0;
+  });
+}
+
 function hwStudentCheckChanged(){
   var cbs=document.querySelectorAll('.hw-stu-cb:checked');
   _hwSelectedStudents=Array.prototype.map.call(cbs,function(cb){return parseInt(cb.value);});
+  hwRefreshSchoolChecks();
   _hwUpdateForBtn();
   _hwAutofillSchool();
   syncHwChartLive();
@@ -17336,6 +17403,7 @@ function hwSaveImage(){
   var preview=document.getElementById('prn-hw-preview');
   if(!preview||!parseInt(preview.dataset.count||'0')){showToast('Generate chart first',true);return;}
   _hwRememberCurrentInputs(); // Capture data immediately
+  _hwSyncAllTestsToDash();
   _hwCaptureChart(function(canvas){
     _hwDownload(canvas,preview.dataset.name||'homework_chart');
     _hwSaveToDashboard(canvas);
@@ -17344,6 +17412,8 @@ function hwSaveImage(){
 function hwSaveToDashboard(){
   var preview=document.getElementById('prn-hw-preview');
   if(!preview||!parseInt(preview.dataset.count||'0')){showToast('Generate chart first',true);return;}
+  _hwRememberCurrentInputs();
+  _hwSyncAllTestsToDash();
   _hwCaptureChart(function(canvas){
     _hwSaveToDashboard(canvas);
   });
@@ -17960,6 +18030,7 @@ function hwShareImage(){
   var preview=document.getElementById('prn-hw-preview');
   if(!preview||!parseInt(preview.dataset.count||'0')){showToast('Generate chart first',true);return;}
   _hwRememberCurrentInputs(); // Capture data immediately
+  _hwSyncAllTestsToDash();
   var name=(preview.dataset.name||'homework_chart').replace(/\s+/g,'_');
   var studentName=preview.dataset.name||'';
   var shareText='Homework Chart - '+studentName;
