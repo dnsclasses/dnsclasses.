@@ -3012,6 +3012,21 @@ function getCurrentCycle(s){
   if(d===0)return{key:c.key,label:c.label,isPaid:false,color:'#f59e0b',text:'Due Today'};
   return{key:c.key,label:c.label,isPaid:false,color:'#3b82f6',text:'Due in '+Math.abs(d)+'d'};
 }
+function _dashboardFeePendingSummary(s){
+  var pending=[];
+  getCycles(s).forEach(function(c){
+    var rec=(s.payments||{})[c.key];
+    if(isFeeBalanceWaived(s,c.key))return;
+    var full=_feeForCycle(s,c.key),paid=rec?getAmt(s,rec,c.key):0;
+    if(full<=0||(rec&&paid>=full))return;
+    var diff=calcDiff(c.key);
+    if(diff>0)pending.push({key:c.key,diff:diff});
+  });
+  if(!pending.length)return null;
+  pending.sort(function(a,b){return a.key.localeCompare(b.key);});
+  var days=calcDiff(pending[0].key),months=pending.length;
+  return{days:days,months:months,text:days+'d Overdue'+(months>1?' ('+months+' months)':'')};
+}
 
 // ═══ THEME & UI ═══
 function _applySelectTheme(){
@@ -4228,6 +4243,10 @@ function renderDash(){
         +'<div style="font-size:11px;color:var(--sub);margin-bottom:8px">Order: unpaid fees, paid, then left</div>';
       html+=_clsStu.map(function(s){
         var ci=getCurrentCycle(s);
+        var pendingSummary=_dashboardFeePendingSummary(s);
+        if(pendingSummary){
+          ci=Object.assign({},ci,{text:pendingSummary.text,color:'#ef4444',isPaid:false});
+        }
         var _disc=s.status==='discontinued';
         var _discColor=isDark?'#fca5a5':'#b91c1c';
         var _discBg=isDark?'rgba(127,29,29,.34)':'#fff1f2';
