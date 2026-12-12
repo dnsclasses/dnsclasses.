@@ -4226,6 +4226,10 @@ function renderDash(){
       var _clsG=dashFilter.slice(4);
       var _clsStu=_st.filter(function(s){return (s.grade||'Other')===_clsG;});
       _clsStu.sort(function(a,b){
+        var aschool=_testRecordSchoolName(a)||'School not specified';
+        var bschool=_testRecordSchoolName(b)||'School not specified';
+        var schoolOrder=aschool.localeCompare(bschool,undefined,{sensitivity:'base',numeric:true});
+        if(schoolOrder!==0)return schoolOrder;
         function order(s){
           if(s.status==='discontinued')return 2;
           var cycle=getCurrentCycle(s);
@@ -4240,8 +4244,18 @@ function renderDash(){
       html='<div style="font-weight:bold;font-size:13px;color:var(--acc);margin-bottom:4px">'
         +'<span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:3px">school</span>Class '+_clsG+' — <span style="color:#22c55e">'+_clsActive+' Active</span>'
         +(_clsDisc?' <span style="color:'+(isDark?'#fca5a5':'#b91c1c')+'">'+_clsDisc+' Left</span>':'')+'</div>'
-        +'<div style="font-size:11px;color:var(--sub);margin-bottom:8px">Order: unpaid fees, paid, then left</div>';
+        +'<div style="font-size:11px;color:var(--sub);margin-bottom:8px">Students grouped by school · unpaid fees, paid, then left within each school</div>';
+      var _dashClassSchool='';
       html+=_clsStu.map(function(s){
+        var _school=_testRecordSchoolName(s)||'School not specified';
+        var _schoolHeader='';
+        if(_school!==_dashClassSchool){
+          _dashClassSchool=_school;
+          var _schoolStudents=_clsStu.filter(function(st){return (_testRecordSchoolName(st)||'School not specified')===_school;});
+          var _schoolActive=_schoolStudents.filter(function(st){return (st.status||'active')==='active';}).length;
+          var _schoolLeft=_schoolStudents.filter(function(st){return st.status==='discontinued'||st.status==='inactive';}).length;
+          _schoolHeader='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px;padding:7px 10px;border-radius:10px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:'+(isDark?'#93c5fd':'#1d4ed8')+';font-size:12px;font-weight:800"><span style="display:flex;align-items:center;gap:6px;min-width:0"><span class="material-symbols-outlined" style="font-size:15px">school</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(_school)+'</span></span><span style="display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:10px"><span style="color:'+(isDark?'#4ade80':'#15803d')+'">'+_schoolActive+' Active</span>'+(_schoolLeft?'<span style="color:'+(isDark?'#fca5a5':'#b91c1c')+'">'+_schoolLeft+' Left</span>':'')+'</span></div>';
+        }
         var ci=getCurrentCycle(s);
         var pendingSummary=_dashboardFeePendingSummary(s);
         if(pendingSummary){
@@ -4251,7 +4265,7 @@ function renderDash(){
         var _discColor=isDark?'#fca5a5':'#b91c1c';
         var _discBg=isDark?'rgba(127,29,29,.34)':'#fff1f2';
         var _discBorder=isDark?'rgba(248,113,113,.9)':'rgba(185,28,28,.72)';
-        return '<div onclick="openProf('+s.id+')" style="background:'+(_disc?_discBg:'var(--card)')+';border:'+( _disc?'1.5px solid '+_discBorder:'1px solid var(--bdr)')+';border-radius:14px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer">'
+        return _schoolHeader+'<div onclick="openProf('+s.id+')" style="background:'+(_disc?_discBg:'var(--card)')+';border:'+( _disc?'1.5px solid '+_discBorder:'1px solid var(--bdr)')+';border-radius:14px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer">'
           +'<div style="width:36px;height:36px;border-radius:50%;background:'+ci.color+'20;border:1.5px solid '+ci.color+';display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;color:'+ci.color+';flex-shrink:0">'+(ci.isPaid?'\u2713':'\u20b9')+'</div>'
           +'<div style="flex:1;min-width:0">'
           +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-weight:bold;font-size:15px;color:'+(_disc?_discColor:cTxt())+'">'+esc(_studentDisplayName(s))+'</span>'+(_disc?'<span style="font-size:9px;font-weight:900;letter-spacing:.5px;padding:2px 6px;border-radius:10px;background:'+(isDark?'#7f1d1d':'#fee2e2')+';color:'+_discColor+';border:1px solid '+_discBorder+'">LEFT</span>':'')+'</div>'
@@ -7221,6 +7235,47 @@ function copyPhoneNumbers(){
     showToast('Could not copy \u2014 check clipboard permission',true);
   });
 }
+function _openPhoneCustomTagModal(current,done){
+  var old=document.getElementById('phone-custom-tag-modal');
+  if(old)old.remove();
+  var modal=document.createElement('div');
+  modal.id='phone-custom-tag-modal';
+  modal.className='modal';
+  modal.style.zIndex='100000';
+  modal.innerHTML='<div class="mbox" style="max-width:380px" onclick="event.stopPropagation()">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--acc);font-size:17px;font-weight:800"><span class="material-symbols-outlined">person</span>Custom relationship</div>'
+    +'<div style="font-size:13px;color:var(--sub);line-height:1.45;margin-bottom:14px">Enter the name this phone number belongs to.</div>'
+    +'<label class="flabel">RELATIONSHIP NAME</label>'
+    +'<input id="phone-custom-tag-input" type="text" maxlength="40" value="'+esc(current&&PTAGS.indexOf(current)<0?current:'')+'" placeholder="e.g. Uncle, Aunt, Guardian" style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--txt);font-size:16px;box-sizing:border-box;margin-top:5px">'
+    +'<div style="display:flex;gap:10px;margin-top:16px">'
+    +'<button type="button" id="phone-custom-tag-save" style="flex:1;padding:11px;border-radius:10px;background:var(--btn);color:var(--btntxt);font-weight:800;font-size:14px">Save</button>'
+    +'<button type="button" id="phone-custom-tag-cancel" style="flex:1;padding:11px;border-radius:10px;border:1px solid var(--ibdr);background:transparent;color:var(--sub);font-size:14px">Cancel</button>'
+    +'</div></div>';
+  function close(){modal.remove();document.body.classList.remove('modal-open');_clearOverlayBlur();}
+  modal.onclick=function(e){if(e.target===modal)close();};
+  document.body.appendChild(modal);
+  document.body.classList.add('modal-open');
+  _applyOverlayBlur('phone-custom-tag-modal');
+  var input=modal.querySelector('#phone-custom-tag-input');
+  modal.querySelector('#phone-custom-tag-cancel').onclick=close;
+  modal.querySelector('#phone-custom-tag-save').onclick=function(){
+    var value=(input.value||'').trim();
+    if(!value){input.focus();showToast('Enter a relationship name',true);return;}
+    close();done(value);
+  };
+  input.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();modal.querySelector('#phone-custom-tag-save').click();}};
+  setTimeout(function(){input.focus();input.select();},50);
+}
+function _choosePhoneTag(current,done){
+  var opts=PTAGS.map(function(t){
+    return {label:t,value:t,active:t===current||(t==='Other'&&PTAGS.indexOf(current)<0)};
+  });
+  _openGenericPickerManual(opts,function(v){
+    if(v!=='Other'){done(v);return;}
+    _closeGenericPickerManual();
+    _openPhoneCustomTagModal(current,done);
+  },'Select Type');
+}
 function copyAllFields(){
   var name=(document.getElementById('f-name')||{}).value||'';
   var surname=(document.getElementById('f-surname')||{}).value||'';
@@ -7322,8 +7377,7 @@ function addPhRow(num,tag,isWhatsApp){
   function syncWaButton(){var active=waBtn&&waBtn.dataset.active==='1';if(!waBtn)return;waBtn.style.borderColor=active?'#25d366':'var(--ibdr)';waBtn.style.background=active?'rgba(37,211,102,.16)':'var(--ibg)';waBtn.style.color=active?'#16a34a':'var(--sub)';}
   if(waBtn){waBtn.onclick=function(){waBtn.dataset.active=waBtn.dataset.active==='1'?'0':'1';syncWaButton();};syncWaButton();}
   btn.onclick = function() {
-    var opts = PTAGS.map(function(t) { return { label: t, value: t, active: t === val.value }; });
-    _openGenericPickerManual(opts, function(v) { val.value = v; btn.textContent = v; }, 'Select Type');
+    _choosePhoneTag(val.value,function(v){ val.value=v; btn.textContent=v; });
   };
   container.appendChild(row);
 }
@@ -13927,6 +13981,30 @@ function mockFinishTimer(sid,id){
   renderMockTimerAlerts();
   showToast('Mock timer finished');
 }
+function copyMockTimeLeftReport(){
+  var rows=[];
+  (db.students||[]).forEach(function(stu){
+    ((db.mockExams&&db.mockExams[stu.id])||[]).forEach(function(e){
+      if(_mockIsCompleted(e)||e.dashboardHidden||(!e.startedAt&&e.timerState!=='paused'))return;
+      var left=_mockRemainingSeconds(e);
+      if(left===null)return;
+      var totalMinutes=Math.floor(Math.max(0,left)/60),hours=Math.floor(totalMinutes/60),minutes=totalMinutes%60;
+      rows.push({name:_studentDisplayName(stu),time:left<=0?'Time is up':(hours?(hours+(hours===1?' hr ':' hrs ')+minutes+' min'):minutes+' min')});
+    });
+  });
+  if(!rows.length){showToast('No mock timer details to copy',true);return;}
+  var now=new Date(),months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var date=String(now.getDate()).padStart(2,'0')+'-'+months[now.getMonth()]+'-'+now.getFullYear();
+  var text='*Time Left ('+date+')*\n\n'+rows.map(function(row){return row.name+' — '+row.time;}).join('\n');
+  function copied(){showToast('Time left copied!');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(copied).catch(function(){
+      var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');copied();}catch(e){showToast('Could not copy time left',true);}document.body.removeChild(ta);
+    });
+  } else {
+    var ta2=document.createElement('textarea');ta2.value=text;ta2.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta2);ta2.focus();ta2.select();try{document.execCommand('copy');copied();}catch(e){showToast('Could not copy time left',true);}document.body.removeChild(ta2);
+  }
+}
 function renderMockTimerAlerts(){
   var wrap=document.getElementById('dash-mock-timer-alerts');
   if(!wrap)return;
@@ -13944,13 +14022,14 @@ function renderMockTimerAlerts(){
   var dashGreen=darkDash?'#4ade80':'#15803d',dashGreenBorder=darkDash?'#22c55e':'#22c55e',dashGreenBg=darkDash?'rgba(34,197,94,.20)':'rgba(34,197,94,.12)';
   var dashYellow=darkDash?'#fbbf24':'#92400e',dashYellowBorder=darkDash?'#f59e0b':'#d97706',dashYellowBg=darkDash?'rgba(245,158,11,.22)':'rgba(245,158,11,.16)';
   var dashRed=darkDash?'#f87171':'#dc2626',dashRedBorder=darkDash?'#f87171':'#ef4444',dashRedBg=darkDash?'rgba(239,68,68,.20)':'rgba(239,68,68,.12)';
+  var copyTimeBtn='<button onclick="copyMockTimeLeftReport()" title="Copy student names and time left" aria-label="Copy student names and time left" style="width:28px;height:28px;padding:0;border-radius:8px;border:1px solid rgba(148,163,184,.55);background:var(--ibg);color:var(--sub);display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><span class="material-symbols-outlined" style="font-size:16px">content_copy</span></button>';
   function dashboardTimerRows(list){var out='';list.forEach(function(row){
       var left=_mockRemainingSeconds(row.e);
       var isPaused=row.e.timerState==='paused';
       var rowColor=isPaused?dashYellow:dashGreen,rowBorder=isPaused?(darkDash?'rgba(245,158,11,.6)':'rgba(217,119,6,.55)'):'rgba(34,197,94,.35)',rowBg=isPaused?(darkDash?'rgba(245,158,11,.22)':'rgba(245,158,11,.20)'):'transparent';
       out+='<div data-dash-mock-row="'+row.stu.id+'-'+row.e.id+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 7px;border-top:1px solid '+rowBorder+';background:'+rowBg+';border-radius:8px"><div style="min-width:0"><div onclick="openDashboardMock('+row.stu.id+','+row.e.id+')" title="Open mock details" style="font-weight:800;color:var(--txt);overflow-wrap:anywhere;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px">'+esc(_studentDisplayName(row.stu))+( _mockNextPaperReady(row.stu.id)?'<span title="Next paper prepared" aria-label="Next paper prepared" style="display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#22c55e;vertical-align:middle;box-shadow:0 0 0 1px rgba(34,197,94,.25);flex:0 0 5px"></span>':'')+'</div><div style="font-size:11px;color:'+rowColor+';font-weight:800">'+(row.e.name?esc(row.e.name):'Mock')+' · '+(isPaused?'PAUSED':'RUNNING')+'</div></div><strong data-dash-mock-time="'+row.stu.id+'-'+row.e.id+'" style="font-size:17px;color:'+rowColor+';white-space:nowrap">'+_mockFormatTime(left)+'</strong>'+(isPaused?'<button onpointerdown="mockPrepHoldStart(event,this,'+row.stu.id+','+row.e.id+',\'resume\')" onpointerup="mockPrepHoldStop()" onpointercancel="mockPrepHoldStop()" onpointerleave="mockPrepHoldStop()" onclick="mockPrepAction(this,'+row.stu.id+','+row.e.id+',\'resume\')" title="Tap to resume; long-press to mark next paper prepared" style="padding:10px 14px;min-height:38px;border-radius:9px;border:2px solid '+dashYellowBorder+';background:'+dashYellowBg+';color:'+dashYellow+';font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation">▶ RESUME</button>':'<button onpointerdown="mockPrepHoldStart(event,this,'+row.stu.id+','+row.e.id+',\'pause\')" onpointerup="mockPrepHoldStop()" onpointercancel="mockPrepHoldStop()" onpointerleave="mockPrepHoldStop()" onclick="mockPrepAction(this,'+row.stu.id+','+row.e.id+',\'pause\')" title="Tap to pause; long-press to mark next paper prepared" style="padding:10px 14px;min-height:38px;border-radius:9px;border:1px solid #16a34a;background:rgba(34,197,94,.18);color:'+dashGreen+';font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation">Ⅱ PAUSE</button>')+'<button onclick="showMockFinishConfirm('+row.stu.id+','+row.e.id+')" title="Finish timer now" aria-label="Finish timer now" style="width:28px;height:28px;padding:0;border-radius:7px;border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:'+dashRed+';font-size:10px;font-weight:900;line-height:26px;white-space:nowrap;cursor:pointer">■</button><button aria-label="Remove dashboard timer" title="Remove from dashboard" onclick="mockDismissDashboardTimer('+row.stu.id+','+row.e.id+')" style="width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(148,163,184,.5);background:var(--ibg);color:var(--sub);font-size:19px;line-height:24px;cursor:pointer">×</button></div>';});return out;}
-  if(running.length){h+='<div style="padding:12px;border-radius:16px;background:'+dashGreenBg+';border:2px solid '+dashGreenBorder+'"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:7px;color:'+dashGreen+';font-size:14px;font-weight:900"><span class="material-symbols-outlined" style="font-size:20px">timer</span>RUNNING MOCK TIMERS ('+running.length+')</div><button onclick="pauseAllMockTimers()" style="padding:8px 11px;min-height:34px;border-radius:9px;border:1px solid '+dashGreenBorder+';background:rgba(34,197,94,.18);color:'+dashGreen+';font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">Ⅱ PAUSE ALL</button></div>'+dashboardTimerRows(running)+'</div>';}
-  if(paused.length){h+='<div style="margin-top:'+(running.length?'8px':'0')+';padding:12px;border-radius:16px;background:'+dashYellowBg+';border:2px solid '+dashYellowBorder+'"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:7px;color:'+dashYellow+';font-size:14px;font-weight:900"><span class="material-symbols-outlined" style="font-size:20px">pause_circle</span>PAUSED MOCK TIMERS ('+paused.length+')</div>'+(!running.length?'<button onclick="resumeAllMockTimers()" style="padding:8px 11px;min-height:34px;border-radius:9px;border:2px solid '+dashYellowBorder+';background:'+dashYellowBg+';color:'+dashYellow+';font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">▶ RESUME ALL</button>':'')+'</div>'+dashboardTimerRows(paused)+'</div>';}
+  if(running.length){h+='<div style="padding:12px;border-radius:16px;background:'+dashGreenBg+';border:2px solid '+dashGreenBorder+'"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:7px;color:'+dashGreen+';font-size:14px;font-weight:900"><span class="material-symbols-outlined" style="font-size:20px">timer</span>RUNNING MOCK TIMERS ('+running.length+')</div><div style="display:flex;align-items:center;gap:6px">'+copyTimeBtn+'<button onclick="pauseAllMockTimers()" style="padding:8px 11px;min-height:34px;border-radius:9px;border:1px solid '+dashGreenBorder+';background:rgba(34,197,94,.18);color:'+dashGreen+';font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">Ⅱ PAUSE ALL</button></div></div>'+dashboardTimerRows(running)+'</div>';}
+  if(paused.length){h+='<div style="margin-top:'+(running.length?'8px':'0')+';padding:12px;border-radius:16px;background:'+dashYellowBg+';border:2px solid '+dashYellowBorder+'"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:7px;color:'+dashYellow+';font-size:14px;font-weight:900"><span class="material-symbols-outlined" style="font-size:20px">pause_circle</span>PAUSED MOCK TIMERS ('+paused.length+')</div>'+(!running.length?copyTimeBtn+'<button onclick="resumeAllMockTimers()" style="padding:8px 11px;min-height:34px;border-radius:9px;border:2px solid '+dashYellowBorder+';background:'+dashYellowBg+';color:'+dashYellow+';font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">▶ RESUME ALL</button>':'')+'</div>'+dashboardTimerRows(paused)+'</div>';}
   if(expired.length){
     h+='<div style="margin-top:'+(running.length||paused.length?'8px':'0')+';padding:12px;border-radius:16px;background:'+dashRedBg+';border:2px solid '+dashRedBorder+';animation:mockExpiredBlink 1s infinite">';
     h+='<div style="display:flex;align-items:center;gap:7px;color:'+dashRed+';font-size:14px;font-weight:900;margin-bottom:8px"><span class="material-symbols-outlined" style="font-size:20px">alarm</span>MOCK TIMER FINISHED ('+expired.length+')</div>';
