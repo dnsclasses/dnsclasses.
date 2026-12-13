@@ -1677,10 +1677,11 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
 <div id="v-printables" class="view hidden" style="padding:10px 10px 100px">
   <div style="font-weight:bold;font-size:18px;color:var(--acc);margin-bottom:14px"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">print</span>Printables</div>
   <div style="display:flex;justify-content:center;margin-bottom:14px">
-    <div class="m3seg" style="max-width:320px;width:100%">
+    <div class="m3seg" style="max-width:470px;width:100%">
       <button id="prn-mode-hw" class="m3seg-btn on" onclick="setPrnMode('hw')"><span class="material-symbols-outlined">edit_note</span>Homework</button>
       <button id="prn-mode-chart" class="m3seg-btn" onclick="setPrnMode('chart')"><span class="material-symbols-outlined">show_chart</span>Progress</button>
       <button id="prn-mode-mock" class="m3seg-btn" onclick="setPrnMode('mock')"><span class="material-symbols-outlined">track_changes</span>Mock Record</button>
+      <button id="prn-mode-copies" class="m3seg-btn" onclick="setPrnMode('copies')"><span class="material-symbols-outlined">fact_check</span>Test Copies</button>
     </div>
   </div>
 
@@ -1746,6 +1747,16 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
       <input id="prn-mock-empty-rows" type="number" min="0" max="30" value="0" onchange="renderPrnMock()" style="width:100%;padding:10px;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--txt);font-size:14px;box-sizing:border-box">
     </div>
     <div id="prn-mock-preview"></div>
+  </div>
+
+  <!-- TEST COPIES MODE -->
+  <div id="prn-copies-panel" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div style="font-weight:bold;font-size:16px;color:var(--acc)"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">fact_check</span>Test Copies</div>
+      <button onclick="renderTestCopies()" style="padding:5px 12px;border-radius:20px;border:none;background:var(--acc);color:#fff;font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">refresh</span>Refresh</button>
+    </div>
+    <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-bottom:12px">Tick the students whose test copies are with you. Use the copy button beside a class to copy the names whose copies are still pending.</div>
+    <div id="prn-test-copies-list"></div>
   </div>
 
   <!-- HOMEWORK&nbsp;CHART MODE -->
@@ -3371,7 +3382,7 @@ function go(v,noPush){
   // always opens in the same mode as the top-level theme button.
   _applySelectTheme();
 }
-function refresh(){if(curView==='dash'){renderDash();var hb=document.getElementById('dash-hw-block');if(hb&&!hb.classList.contains('hidden'))renderDashHwCharts();}else if(curView==='byclass')renderByClass();else if(curView==='profile')renderProfile();else if(curView==='attend')renderAttend();else if(curView==='manager')renderManager();else if(curView==='settings'){renderSettingsView();var _bb=document.getElementById('settings-backup-block'),_ab=document.getElementById('settings-alerts-block');if(_bb&&!_bb.classList.contains('hidden'))renderBackupView();if(_ab&&!_ab.classList.contains('hidden'))renderAlertsView();}else if(curView==='sessions')renderSessionsView();else if(curView==='investments')renderInvestments();else if(curView==='report'&&_rptCurrentSid)generateReport(_rptCurrentSid);else if(curView==='printables'){if(prnMode==='chart')renderPrnChart();else if(prnMode==='mock')renderPrnMock();} _applySelectTheme();}
+function refresh(){if(curView==='dash'){renderDash();var hb=document.getElementById('dash-hw-block');if(hb&&!hb.classList.contains('hidden'))renderDashHwCharts();}else if(curView==='byclass')renderByClass();else if(curView==='profile')renderProfile();else if(curView==='attend')renderAttend();else if(curView==='manager')renderManager();else if(curView==='settings'){renderSettingsView();var _bb=document.getElementById('settings-backup-block'),_ab=document.getElementById('settings-alerts-block');if(_bb&&!_bb.classList.contains('hidden'))renderBackupView();if(_ab&&!_ab.classList.contains('hidden'))renderAlertsView();}else if(curView==='sessions')renderSessionsView();else if(curView==='investments')renderInvestments();else if(curView==='report'&&_rptCurrentSid)generateReport(_rptCurrentSid);else if(curView==='printables'){if(prnMode==='chart')renderPrnChart();else if(prnMode==='mock')renderPrnMock();else if(prnMode==='copies')renderTestCopies();} _applySelectTheme();}
 
 // ═══ DASHBOARD ═══
 function setFilter(f){
@@ -8064,11 +8075,14 @@ function runGlobalSearch(){
   managerMatches.forEach(function(m){var key=String(m.e.date||'').slice(0,7)||'undated';if(!monthGroups[key])monthGroups[key]=[];monthGroups[key].push(m);});
   var monthName=function(key){if(key==='undated')return 'Undated';var p=key.split('-'),y=parseInt(p[0],10),mo=parseInt(p[1],10)-1;return (y&&mo>=0&&mo<12)?MO[mo]+' '+y:key;};
   var managerHtml='';
+  var globalMonthBg=isDark?'rgba(37,99,235,.34)':'#dbeafe';
+  var globalMonthBorder=isDark?'rgba(96,165,250,.78)':'#93c5fd';
+  var globalMonthText=isDark?'#dbeafe':'#1e3a8a';
   if(managerMatches.length){
     managerHtml='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px"><div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:#16a34a;font-weight:800">INCOME TOTAL</div><div style="font-size:17px;font-weight:800;color:#16a34a">₹'+incomeTotal.toLocaleString('en-IN')+'</div></div><div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:#ef4444;font-weight:800">EXPENSE TOTAL</div><div style="font-size:17px;font-weight:800;color:#ef4444">₹'+expenseTotal.toLocaleString('en-IN')+'</div></div><div style="background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:var(--sub);font-weight:800">NET TOTAL</div><div style="font-size:17px;font-weight:800;color:var(--txt)">₹'+(incomeTotal-expenseTotal).toLocaleString('en-IN')+'</div></div></div>';
     Object.keys(monthGroups).sort(function(a,b){return b.localeCompare(a);}).forEach(function(key){
       var arr=monthGroups[key],mi=arr.reduce(function(n,m){return n+(m.type==='inc'?parseFloat(m.e.amount)||0:0);},0),me=arr.reduce(function(n,m){return n+(m.type==='exp'?parseFloat(m.e.amount)||0:0);},0);
-      managerHtml+='<div style="margin-bottom:10px;background:var(--card);border:1px solid var(--ibdr);border-radius:14px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--ibg);border-bottom:1px solid var(--bdr)"><strong style="font-size:14px;color:var(--txt)">'+monthName(key)+'</strong><span style="font-size:11px;font-weight:800"><span style="color:#16a34a">+₹'+mi.toLocaleString('en-IN')+'</span> <span style="color:#ef4444">−₹'+me.toLocaleString('en-IN')+'</span></span></div>';
+      managerHtml+='<div style="margin-bottom:10px;background:var(--card);border:1px solid var(--ibdr);border-radius:14px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:'+globalMonthBg+';border-bottom:1px solid '+globalMonthBorder+';box-shadow:'+(isDark?'inset 0 1px 0 rgba(191,219,254,.14)':'inset 0 1px 0 rgba(255,255,255,.7)')+'"><strong style="font-size:14px;color:'+globalMonthText+';text-shadow:'+(isDark?'0 1px 2px rgba(0,0,0,.45)':'none')+'">'+monthName(key)+'</strong><span style="font-size:11px;font-weight:800"><span style="color:'+(isDark?'#4ade80':'#15803d')+'">+₹'+mi.toLocaleString('en-IN')+'</span> <span style="color:'+(isDark?'#f87171':'#dc2626')+'">−₹'+me.toLocaleString('en-IN')+'</span></span></div>';
       arr.forEach(function(m,i){var e=m.e,sep=i?'border-top:1px solid var(--bdr);':'',title=m.type==='inc'?(e.source||'Income'):(m.catName||'Expense'),color=m.type==='inc'?'#22c55e':(isDark?'#f87171':'#ef4444');managerHtml+='<div onclick="_gsPushCheckpoint();closeGlobalSearch();_gsGoToManager(\''+e.date+'\',\''+e.id+'\')" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;'+sep+'cursor:pointer"><div style="min-width:0"><div style="font-size:14px;font-weight:bold;color:var(--txt)">'+esc(title)+(e.note?' <span style="font-size:12px;font-weight:normal;color:var(--sub)">— '+esc(e.note)+'</span>':'')+'</div><div style="font-size:12px;color:var(--sub);margin-top:2px">'+esc(fmtD(e.date||''))+'</div></div><span style="font-weight:bold;color:'+color+';font-size:15px;flex-shrink:0">'+(m.type==='inc'?'+':'−')+'₹'+Number(e.amount||0).toLocaleString('en-IN')+'</span></div>';});
       managerHtml+='</div>';
     });
@@ -12553,10 +12567,13 @@ function runMgrSearch(){
   var html='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px">'+
     '<div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:#16a34a;font-weight:800">INCOME TOTAL</div><div style="font-size:17px;font-weight:800;color:#16a34a;margin-top:2px">'+fmt(incomeTotal)+'</div></div>'+    '<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:#ef4444;font-weight:800">EXPENSE TOTAL</div><div style="font-size:17px;font-weight:800;color:#ef4444;margin-top:2px">'+fmt(expenseTotal)+'</div></div>'+    '<div style="background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:9px;text-align:center"><div style="font-size:10px;color:var(--sub);font-weight:800">NET TOTAL</div><div style="font-size:17px;font-weight:800;color:var(--txt);margin-top:2px">'+fmt(incomeTotal-expenseTotal)+'</div></div></div>'+
     '<div style="font-size:12px;color:var(--sub);margin-bottom:8px;font-weight:bold">'+matches.length+' matching record'+(matches.length!==1?'s':'')+'</div>';
+  var searchMonthBg=isDark?'rgba(37,99,235,.34)':'#dbeafe';
+  var searchMonthBorder=isDark?'rgba(96,165,250,.78)':'#93c5fd';
+  var searchMonthText=isDark?'#dbeafe':'#1e3a8a';
   Object.keys(groups).sort(function(a,b){return b.localeCompare(a);}).forEach(function(key){
     var g=groups[key];
     html+='<div style="margin-bottom:10px;background:var(--card);border:1px solid var(--bdr);border-radius:14px;overflow:hidden">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--ibg);border-bottom:1px solid var(--bdr)"><strong style="font-size:14px;color:var(--txt)">'+monthLabel(key)+'</strong><span style="font-size:11px;font-weight:800"><span style="color:#16a34a">+'+fmt(g.income)+'</span> <span style="color:#ef4444">−'+fmt(g.expense)+'</span></span></div>';
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:'+searchMonthBg+';border-bottom:1px solid '+searchMonthBorder+';box-shadow:'+(isDark?'inset 0 1px 0 rgba(191,219,254,.14)':'inset 0 1px 0 rgba(255,255,255,.7)')+'"><strong style="font-size:14px;color:'+searchMonthText+';text-shadow:'+(isDark?'0 1px 2px rgba(0,0,0,.45)':'none')+'">'+monthLabel(key)+'</strong><span style="font-size:11px;font-weight:800"><span style="color:'+(isDark?'#4ade80':'#15803d')+'">+'+fmt(g.income)+'</span> <span style="color:'+(isDark?'#f87171':'#dc2626')+'">−'+fmt(g.expense)+'</span></span></div>';
     g.items.forEach(function(m,i){
       var e=m.e,sep=i?'border-top:1px solid var(--bdr);':'';
       if(m.type==='exp'){
@@ -16023,6 +16040,65 @@ function renderPrintables(){
   setPrnMode(prnMode);
   renderPrnChartBulkTools();
 }
+function _testCopyStudents(){
+  return (db.students||[]).slice().sort(function(a,b){
+    var ga=GRADES.indexOf(a.grade||'Other'),gb=GRADES.indexOf(b.grade||'Other');
+    if(ga<0)ga=GRADES.length;if(gb<0)gb=GRADES.length;
+    if(ga!==gb)return ga-gb;
+    var ai=(a.status||'active')==='active',bi=(b.status||'active')==='active';
+    if(ai!==bi)return ai?-1:1;
+    return _studentDisplayName(a).localeCompare(_studentDisplayName(b),undefined,{sensitivity:'base',numeric:true});
+  });
+}
+function _testCopyClipboard(text){
+  function ok(){showToast('Pending test-copy names copied!');}
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');ok();}catch(e){showToast('Could not copy names',true);}document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok).catch(fallback);else fallback();
+}
+function copyPendingTestCopies(cls){
+  var received=(db.settings&&db.settings.testCopyReceived)||{};
+  var pending=_testCopyStudents().filter(function(s){return (s.grade||'Other')===cls&&(s.status||'active')==='active'&&!received[String(s.id)];});
+  if(!pending.length){showToast('All test copies are marked received for Class '+cls);return;}
+  _testCopyClipboard('These students have to submit their Test Copies tomorrow\n\n'+pending.map(function(s){return _studentDisplayName(s);}).join('\n'));
+}
+function toggleTestCopyReceived(sid,checked){
+  if(!db.settings)db.settings={};
+  if(!db.settings.testCopyReceived)db.settings.testCopyReceived={};
+  if(checked)db.settings.testCopyReceived[String(sid)]=true;
+  else delete db.settings.testCopyReceived[String(sid)];
+  saveDB();
+  renderTestCopies();
+}
+function renderTestCopies(){
+  var host=document.getElementById('prn-test-copies-list');
+  if(!host)return;
+  var received=(db.settings&&db.settings.testCopyReceived)||{};
+  var students=_testCopyStudents(),groups={};
+  students.forEach(function(s){var cls=s.grade||'Other';if(!groups[cls])groups[cls]=[];groups[cls].push(s);});
+  var classes=Object.keys(groups).sort(function(a,b){var ai=GRADES.indexOf(a),bi=GRADES.indexOf(b);if(ai<0)ai=GRADES.length;if(bi<0)bi=GRADES.length;return ai-bi;});
+  if(!classes.length){host.innerHTML='<div style="padding:20px;text-align:center;color:var(--sub)">No students found.</div>';return;}
+  host.innerHTML=classes.map(function(cls){
+    var list=groups[cls],pending=list.filter(function(s){return !received[String(s.id)];}).length;
+    var ribbonBg=isDark?'rgba(37,99,235,.28)':'rgba(59,130,246,.10)';
+    var ribbonBorder=isDark?'rgba(96,165,250,.72)':'rgba(59,130,246,.25)';
+    var ribbonText=isDark?'#bfdbfe':'#1d4ed8';
+    var rows=list.map(function(s){
+      var checked=!!received[String(s.id)],left=s.status==='discontinued'||s.status==='inactive';
+      return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-top:1px solid var(--ibdr);cursor:pointer;color:'+(left?'#ef4444':'var(--txt)')+';font-size:13px;font-weight:'+(left?'800':'600')+'">'
+        +'<span style="min-width:0;overflow-wrap:anywhere">'+esc(_studentDisplayName(s))+(left?' <span style="font-size:10px">(LEFT)</span>':'')+'</span>'
+        +'<input type="checkbox" '+(checked?'checked ':'')+'onchange="toggleTestCopyReceived('+s.id+',this.checked)" style="width:20px;height:20px;flex:0 0 20px;accent-color:#22c55e;cursor:pointer">'
+        +'</label>';
+    }).join('');
+    return '<div style="background:var(--card);border:1px solid var(--bdr);border-radius:16px;margin-bottom:10px;overflow:hidden">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:'+ribbonBg+';border-bottom:1px solid '+ribbonBorder+';box-shadow:'+(isDark?'inset 0 1px 0 rgba(191,219,254,.12)':'none')+'">'
+      +'<div style="font-size:14px;font-weight:900;color:'+ribbonText+';text-shadow:'+(isDark?'0 1px 2px rgba(0,0,0,.45)':'none')+'"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px;margin-right:4px">school</span>Class '+esc(cls)+' <span style="font-size:11px;color:var(--sub);font-weight:700">('+list.length+')</span></div>'
+      +'<button onclick="copyPendingTestCopies(\''+String(cls).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')" style="padding:6px 10px;border-radius:9px;border:1px solid var(--acc);background:rgba(251,191,36,.14);color:var(--acc);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;margin-right:3px">content_copy</span>Copy '+pending+'</button>'
+      +'</div>'+rows+'</div>';
+  }).join('');
+}
 function resetPrnChartForm(){
   var clsBtn=document.getElementById('prn-class-btn');
   var locBtn=document.getElementById('prn-loc-btn');
@@ -16055,15 +16131,16 @@ function resetPrnMockForm(){
 }
 function setPrnMode(mode){
   prnMode=mode;
-  var cb=document.getElementById('prn-mode-chart'),mb=document.getElementById('prn-mode-mock'),hb=document.getElementById('prn-mode-hw');
-  [[cb,'chart'],[mb,'mock'],[hb,'hw']].forEach(function(pair){
+  var cb=document.getElementById('prn-mode-chart'),mb=document.getElementById('prn-mode-mock'),hb=document.getElementById('prn-mode-hw'),xb=document.getElementById('prn-mode-copies');
+  [[cb,'chart'],[mb,'mock'],[hb,'hw'],[xb,'copies']].forEach(function(pair){
     if(!pair[0])return;
     pair[0].classList.toggle('on', mode===pair[1]);
   });
-  var cp=document.getElementById('prn-chart-panel'),mp=document.getElementById('prn-mock-panel'),hp=document.getElementById('prn-hw-panel');
+  var cp=document.getElementById('prn-chart-panel'),mp=document.getElementById('prn-mock-panel'),hp=document.getElementById('prn-hw-panel'),xp=document.getElementById('prn-copies-panel');
   if(cp)cp.classList.toggle('hidden',mode!=='chart');
   if(mp)mp.classList.toggle('hidden',mode!=='mock');
   if(hp)hp.classList.toggle('hidden',mode!=='hw');
+  if(xp)xp.classList.toggle('hidden',mode!=='copies');
   if(mode==='hw'){
     var today=_todayStr();
     var fromEl=document.getElementById('prn-hw-from');
@@ -16072,6 +16149,7 @@ function setPrnMode(mode){
     if(toEl&&!toEl.value){toEl.value=today;toEl.dispatchEvent(new Event('input',{bubbles:true}));}
   }
   if(mode==='chart')renderPrnChartBulkTools();
+  if(mode==='copies')renderTestCopies();
 }
 function _getPrnMockStudents(){
   var cls=(document.getElementById('prn-mock-class')||{}).value||'';
