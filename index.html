@@ -16078,7 +16078,7 @@ function copyTestCopyTiming(key,label){
   var cls=String(label||key||'Other');
   var times=(db.settings&&db.settings.testCopyTimes)||{},time=String(times[key]||'').trim();
   if(!time){showToast('Enter the class timing first',true);return;}
-  _testCopyClipboard("Today's class timing will be\n\n*Class "+cls+' : '+time+'*');
+  _testCopyClipboard("Today's class timing will be\n\nClass "+cls+' : *'+time+'*');
 }
 function saveTestCopySchoolTime(key,value,cls,school){
   if(!db.settings)db.settings={};
@@ -16092,13 +16092,13 @@ function saveTestCopySchoolTime(key,value,cls,school){
 function copyTestCopySchoolTiming(key,cls,school){
   var times=(db.settings&&db.settings.testCopySchoolTimes)||{},time=String(times[key]||'').trim();
   if(!time){showToast('Enter the school timing first',true);return;}
-  _testCopyClipboard("Today's class timing will be\n\n*Class "+String(cls||'Other')+' '+String(school||'')+' : '+time+'*');
+  _testCopyClipboard("Today's class timing will be\n\nClass "+String(cls||'Other')+' '+String(school||'')+' : *'+time+'*');
 }
 function copyAllTestCopyTimings(){
   var times=(db.settings&&db.settings.testCopyTimes)||{},labels=(db.settings&&db.settings.testCopyTimeLabels)||{},lines=[];
-  Object.keys(times).forEach(function(key){var time=String(times[key]||'').trim();if(!time||String(key).indexOf('||')>=0)return;var cls=String(labels[key]||key);lines.push('*Class '+cls+' : '+time+'*');});
+  Object.keys(times).forEach(function(key){var time=String(times[key]||'').trim();if(!time||String(key).indexOf('||')>=0)return;var cls=String(labels[key]||key);lines.push('Class '+cls+' : *'+time+'*');});
   var schoolTimes=(db.settings&&db.settings.testCopySchoolTimes)||{},schoolLabels=(db.settings&&db.settings.testCopySchoolTimeLabels)||{};
-  Object.keys(schoolTimes).forEach(function(key){var time=String(schoolTimes[key]||'').trim(),label=schoolLabels[key]||{};if(!time||!label.school)return;lines.push('*Class '+String(label.cls||'Other')+' '+String(label.school)+' : '+time+'*');});
+  Object.keys(schoolTimes).forEach(function(key){var time=String(schoolTimes[key]||'').trim(),label=schoolLabels[key]||{};if(!time||!label.school)return;lines.push('Class '+String(label.cls||'Other')+' '+String(label.school)+' : *'+time+'*');});
   if(!lines.length){showToast('Enter at least one class timing first',true);return;}
   _testCopyClipboard("Today's class timing will be\n\n"+lines.join('\n'));
 }
@@ -16121,9 +16121,11 @@ function resetTestCopyReceived(){
   renderTestCopies();
   showToast('All marked test copies and timings have been reset');
 }
+var _testCopyOpenSchools={};
 function toggleTestCopySchool(id,header){
   var body=document.getElementById(id);if(!body)return;
   var open=body.style.display!=='none';body.style.display=open?'none':'block';
+  _testCopyOpenSchools[id]=!open;
   var icon=header&&header.querySelector('[data-school-chevron]');if(icon)icon.textContent=open?'expand_more':'expand_less';
   if(header)header.setAttribute('aria-expanded',open?'false':'true');
 }
@@ -16142,11 +16144,11 @@ function renderTestCopies(){
   var classes=Object.keys(classGroups).sort(function(a,b){var aa=classGroups[a].label,bb=classGroups[b].label,ai=GRADES.indexOf(aa),bi=GRADES.indexOf(bb);if(ai<0)ai=GRADES.length;if(bi<0)bi=GRADES.length;if(ai!==bi)return ai-bi;return aa.localeCompare(bb,undefined,{sensitivity:'base'});});
   if(!classes.length){host.innerHTML='<div style="padding:20px;text-align:center;color:var(--sub)">No students found.</div>';return;}
   host.innerHTML=classes.map(function(classId){
-    var cls=classGroups[classId].label,classKeys=classGroups[classId].keys,total=classKeys.reduce(function(n,key){return n+groups[key].list.length;},0);
+    var cls=classGroups[classId].label,classKeys=classGroups[classId].keys,total=classKeys.reduce(function(n,key){return n+groups[key].list.filter(function(s){return (s.status||'active')==='active';}).length;},0);
     var ribbonBg=isDark?'rgba(37,99,235,.34)':'#dbeafe',ribbonBorder=isDark?'rgba(96,165,250,.78)':'#93c5fd',ribbonText=isDark?'#dbeafe':'#1e3a8a';
     var classTime=String(((db.settings&&db.settings.testCopyTimes)||{})[classId]||''),safeClassId=String(classId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),safeClass=String(cls).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var schoolHtml=classKeys.sort(function(a,b){return groups[a].school.localeCompare(groups[b].school,undefined,{sensitivity:'base'});}).map(function(key,schoolIndex){
-      var group=groups[key],school=group.school,list=group.list,pending=list.filter(function(s){return !received[String(s.id)];}).length;
+      var group=groups[key],school=group.school,list=group.list,activeCount=list.filter(function(s){return (s.status||'active')==='active';}).length,pending=list.filter(function(s){return (s.status||'active')==='active'&&!received[String(s.id)];}).length;
       var safeSchool=String(school).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),schoolKey=_testCopyGroupKey(classId,school),safeSchoolKey=String(schoolKey).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),schoolTime=String(((db.settings&&db.settings.testCopySchoolTimes)||{})[schoolKey]||'');
       var schoolDomId='prn-test-school-'+String(classId).replace(/[^a-z0-9_-]/gi,'_')+'-'+schoolIndex;
       var rows=list.map(function(s){
@@ -16157,10 +16159,10 @@ function renderTestCopies(){
           +'</label>';
       }).join('');
       return '<div style="border:1px solid var(--bdr);border-radius:12px;margin:8px 10px;overflow:hidden;background:var(--card)">'
-        +'<div onclick="toggleTestCopySchool(\''+schoolDomId+'\',this)" role="button" tabindex="0" aria-expanded="false" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--ibg);border-bottom:1px solid var(--ibdr);flex-wrap:wrap;cursor:pointer">'
-        +'<div style="font-size:13px;font-weight:900;color:var(--acc)"><span class="material-symbols-outlined" data-school-chevron style="font-size:18px;vertical-align:-4px;margin-right:3px">expand_more</span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px;margin-right:4px">location_city</span>'+esc(school||'School not specified')+' <span style="font-size:11px;color:var(--sub);font-weight:700">('+list.length+')</span></div>'
+        +'<div onclick="toggleTestCopySchool(\''+schoolDomId+'\',this)" role="button" tabindex="0" aria-expanded="'+(_testCopyOpenSchools[schoolDomId]?'true':'false')+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--ibg);border-bottom:1px solid var(--ibdr);flex-wrap:wrap;cursor:pointer">'
+        +'<div style="font-size:13px;font-weight:900;color:var(--acc)"><span class="material-symbols-outlined" data-school-chevron style="font-size:18px;vertical-align:-4px;margin-right:3px">'+(_testCopyOpenSchools[schoolDomId]?'expand_less':'expand_more')+'</span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px;margin-right:4px">location_city</span>'+esc(school||'School not specified')+' <span style="font-size:11px;color:var(--sub);font-weight:700">('+activeCount+')</span></div>'
         +'<div style="display:flex;align-items:center;gap:5px;margin-left:auto"><input onclick="event.stopPropagation()" value="'+esc(schoolTime)+'" onchange="saveTestCopySchoolTime(\''+safeSchoolKey+'\',this.value,\''+safeClass+'\',\''+safeSchool+'\')" placeholder="Override time" aria-label="'+esc(_testCopyGroupLabel(cls,school))+' override timing" style="width:90px;padding:6px 7px;border-radius:8px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);font-size:11px;box-sizing:border-box"><button onclick="event.stopPropagation();copyTestCopySchoolTiming(\''+safeSchoolKey+'\',\''+safeClass+'\',\''+safeSchool+'\')" style="padding:6px 9px;border-radius:9px;border:1px solid var(--acc);background:rgba(59,130,246,.12);color:var(--acc);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;margin-right:2px">content_copy</span>Copy</button><button onclick="event.stopPropagation();copyPendingTestCopies(\''+safeClass+'\',\''+safeSchool+'\')" style="padding:6px 8px;border-radius:9px;border:1px solid var(--bdr);background:var(--card);color:var(--sub);font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">Names '+pending+'</button></div>'
-        +'</div><div id="'+schoolDomId+'" style="display:none">'+rows+'</div></div>';
+        +'</div><div id="'+schoolDomId+'" style="display:'+(_testCopyOpenSchools[schoolDomId]?'block':'none')+'">'+rows+'</div></div>';
     }).join('');
     return '<div style="background:var(--card);border:1px solid var(--bdr);border-radius:16px;margin-bottom:12px;overflow:hidden">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:'+ribbonBg+';border-bottom:1px solid '+ribbonBorder+';box-shadow:'+(isDark?'inset 0 1px 0 rgba(191,219,254,.14)':'inset 0 1px 0 rgba(255,255,255,.7)')+';color:'+ribbonText+';flex-wrap:wrap">'
