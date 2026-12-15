@@ -9716,8 +9716,7 @@ function openContAbsentWA(sid,streak){
   var msg='*URGENT ATTENDANCE ALERT*'+
     '\n\nDear Parent,'+
     '\nYour ward *'+_studentDisplayName(s)+'* (Class '+(s.grade||'-')+') has been continuously absent from past *'+streak+' day'+(streak!==1?'s':'')+'*.'+
-    '\n\n*Classes are held daily. Any loss of studies due to continued absence will be the student\'s responsibility.*'+
-    '\n\nThis month so far:'+
+    '\nThis month so far:'+
     '\n✅ Present: '+st.present+
     '\n❌ Absent: '+st.absent+
     '\n🟡 Late: '+st.late+
@@ -12079,20 +12078,6 @@ function openCatModal(target){
   _catPickerTarget=target||'exp';
   var list=document.getElementById('cat-picker-list');
   if(!list)return;
-  if(!list.dataset.directTouchScroll){
-    var _catTouchY=0,_catTouchActive=false;
-    list.addEventListener('touchstart',function(ev){
-      if(ev.touches&&ev.touches.length===1){_catTouchY=ev.touches[0].clientY;_catTouchActive=true;}
-    },{passive:true});
-    list.addEventListener('touchmove',function(ev){
-      if(!_catTouchActive||!ev.touches||ev.touches.length!==1)return;
-      var y=ev.touches[0].clientY,dy=_catTouchY-y;
-      if(Math.abs(dy)>0){list.scrollTop+=dy;_catTouchY=y;ev.preventDefault();}
-    },{passive:false});
-    list.addEventListener('touchend',function(){_catTouchActive=false;},{passive:true});
-    list.addEventListener('touchcancel',function(){_catTouchActive=false;},{passive:true});
-    list.dataset.directTouchScroll='1';
-  }
   var cats=(db.manager&&db.manager.categories)||[];
   list.innerHTML='';
   cats.forEach(function(c){
@@ -14006,13 +13991,14 @@ function copyMockTimeLeftReport(){
       var left=_mockRemainingSeconds(e);
       if(left===null)return;
       var totalMinutes=Math.floor(Math.max(0,left)/60),hours=Math.floor(totalMinutes/60),minutes=totalMinutes%60;
-      rows.push({name:_studentDisplayName(stu),time:left<=0?'Time is up':(hours?(hours+(hours===1?' hr ':' hrs ')+minutes+' min'):minutes+' min')});
+      var totalSeconds=Math.max(60,(Number(e.durationMinutes)||60)*60),percent=Math.round(Math.max(0,Math.min(1,left/totalSeconds))*100),filled=Math.round(percent/10),progress='█'.repeat(filled)+'░'.repeat(10-filled);
+      rows.push({name:_studentDisplayName(stu),time:left<=0?'Time is up':(hours?(hours+(hours===1?' hr ':' hrs ')+minutes+' min'):minutes+' min'),progress:progress,percent:percent});
     });
   });
   if(!rows.length){showToast('No mock timer details to copy',true);return;}
   var now=new Date(),months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var date=String(now.getDate()).padStart(2,'0')+'-'+months[now.getMonth()]+'-'+now.getFullYear();
-  var text='*Time Left ('+date+')*\n\n'+rows.map(function(row){return row.name+' — '+row.time;}).join('\n');
+  var text='*Time Left ('+date+')*\n\n'+rows.map(function(row){return row.progress+' *'+row.name+'* — '+row.time;}).join('\n');
   function copied(){showToast('Time left copied!');}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(copied).catch(function(){
@@ -19225,7 +19211,7 @@ function editHwChart(idx){
     <span style="font-size:16px;font-weight:700;color:var(--acc)">Select Category</span>
     <button onclick="closeCatModal()" style="background:var(--ibg);border:1px solid var(--ibdr);border-radius:14px;padding:6px 12px;color:var(--txt);font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation">Cancel</button>
   </div>
-  <div id="cat-picker-list" style="overflow-y:scroll;overflow-x:hidden;flex:1;height:0;min-height:0;background:var(--card);-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y!important;will-change:scroll-position;pointer-events:auto"></div>
+  <div id="cat-picker-list" style="overflow-y:auto;overflow-x:hidden;flex:1;height:0;min-height:0;background:var(--card);-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;scroll-behavior:auto;pointer-events:auto"></div>
 </div></div>
 
 <!-- Month Picker Modal -->
