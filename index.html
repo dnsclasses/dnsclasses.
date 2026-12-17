@@ -13999,7 +13999,7 @@ function copyMockTimeLeftReport(){
   if(!rows.length){showToast('No mock timer details to copy',true);return;}
   var now=new Date(),months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var date=String(now.getDate()).padStart(2,'0')+'-'+months[now.getMonth()]+'-'+now.getFullYear();
-  var text='*Time Left ('+date+')*\n\n'+rows.map(function(row){return row.progress+' *'+row.name+'* — '+row.time;}).join('\n');
+  var text='*Mock Time Left ('+date+')*\n\n'+rows.map(function(row){return row.progress+' *'+row.name+'* — '+row.time;}).join('\n');
   function copied(){showToast('Time left copied!');}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(copied).catch(function(){
@@ -16578,8 +16578,35 @@ function renderPrnMock(){
   var emptyRows=parseInt((document.getElementById('prn-mock-empty-rows')||{}).value);
   var data=_buildPrnMockData(stu);
   var html=_buildPrnMockTableHTML(data,emptyRows);
-  html+='<button onclick="printPrnMock('+sid+')" style="width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:bold;font-size:15px;border:none;margin-top:14px;cursor:pointer"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px;margin-right:4px">print</span>Print Mock Record</button>';
+  html+='<div style="display:flex;gap:8px;margin-top:14px"><button onclick="printPrnMock('+sid+')" style="flex:1;padding:12px 8px;border-radius:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:bold;font-size:13px;border:none;cursor:pointer"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-4px;margin-right:4px">print</span>Print</button><button onclick="sharePrnMockImage('+sid+')" style="flex:1;padding:12px 8px;border-radius:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:bold;font-size:13px;border:none;cursor:pointer"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-4px;margin-right:4px">share</span>Share image</button></div>';
   preview.innerHTML=html;
+}
+function sharePrnMockImage(sid){
+  var stu=db.students.find(function(s){return s.id===sid;});
+  if(!stu){showToast('Select a student first',true);return;}
+  if(typeof html2canvas==='undefined'){
+    showToast('Loading image tool...');
+    var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    sc.onload=function(){sharePrnMockImage(sid);};sc.onerror=function(){showToast('Image tool could not load',true);};document.head.appendChild(sc);return;
+  }
+  var preview=document.getElementById('prn-mock-preview'),source=preview&&preview.firstElementChild;
+  if(!source){showToast('Generate the mock record first',true);return;}
+  showToast('Preparing high-quality mock record image...');
+  setTimeout(function(){
+    var captureScale=Math.max(2,(window.devicePixelRatio||1)*2);
+    html2canvas(source,{scale:captureScale,backgroundColor:'#fff',useCORS:true,allowTaint:true,logging:false,imageTimeout:0,foreignObjectRendering:false}).then(function(canvas){
+      canvas.toBlob(function(blob){
+        if(!blob){showToast('Could not create mock record image',true);return;}
+        var filename='DNS Mock Record - '+_studentDisplayName(stu).replace(/[^a-z0-9]+/gi,'-')+'.png',file;
+        try{file=new File([blob],filename,{type:'image/png'});}catch(err){file=null;}
+        if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+          Promise.resolve(navigator.share({files:[file],title:'DNS Classes Mock Record',text:'Mock Record - '+_studentDisplayName(stu)})).then(function(){showToast('Mock record image ready to share!');}).catch(function(err){if(!err||err.name!=='AbortError')showToast('Share was not opened',true);});
+        }else{
+          var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},1500);showToast('Mock record image saved!');
+        }
+      },'image/png',1.0);
+    }).catch(function(){showToast('Could not create mock record image',true);});
+  },120);
 }
 function printPrnMockBatch(){
   var studs=_getPrnMockStudents().slice().sort(function(a,b){return a.name.localeCompare(b.name);});
