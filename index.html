@@ -1730,7 +1730,7 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   <div id="prn-mock-panel" class="hidden">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
       <div style="font-weight:bold;font-size:16px;color:var(--acc)"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">track_changes</span>Mock Record</div>
-      <button onclick="resetPrnMockForm()" style="padding:5px 14px;border-radius:20px;border:none;background:#ef4444;color:#fff;font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">refresh</span>Reset</button>
+      <div style="display:flex;align-items:center;gap:6px"><button onclick="printPrnMockBatch()" style="padding:5px 12px;border-radius:20px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">print</span>Print All</button><button onclick="resetPrnMockForm()" style="padding:5px 14px;border-radius:20px;border:none;background:#ef4444;color:#fff;font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">refresh</span>Reset</button></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
       <div><label class="flabel">CLASS</label>
@@ -14044,7 +14044,7 @@ function renderMockTimerAlerts(){
 }
 function openExpiredMock(sid,id){go('poster');setTimeout(function(){pgSwitchView('mock');mockEditExam(sid,id);},80);}
 function openDashboardMock(sid,id){go('poster');setTimeout(function(){pgSwitchView('mock');mockEditExam(sid,id);},80);}
-function mockDismissDashboardTimer(sid,id){var e=_mockGet(sid,id);if(!e)return;e.dashboardHidden=true;saveDB();renderMockTimerAlerts();}
+function mockDismissDashboardTimer(sid,id){var e=_mockGet(sid,id);if(!e||e.dashboardHidden)return;pushUndo();e.dashboardHidden=true;saveDB();renderMockTimerAlerts();}
 function _mockPlayAlarm(key){
   if(_mockAlarmPlayed[key])return;
   _mockAlarmPlayed[key]=true;
@@ -16422,7 +16422,7 @@ function _buildPrnChartTableHTML(data,emptyRows,isPrint){
         else if(c.na)h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:700;color:#94a3b8">N/A</td>';
         else if(c.status)h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:bold;color:#dc2626">'+esc(c.status)+'</td>';
         else h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:bold;overflow:hidden">'
-          +(c.medal?'<div style="font-size:'+_fs(9,isPrint)+';line-height:1">'+_prnMedalIcon(c.medal)+'</div>':'')
+          +(c.medal?'<div style="font-size:'+_fs(9,isPrint)+';line-height:1.25;overflow:visible;padding:1px 0">'+_prnMedalIcon(c.medal)+'</div>':'')
           +'<div style="font-size:'+_fs(9,isPrint)+';white-space:nowrap;line-height:1.15">'+c.value+(c.total?'<span style="font-weight:400;color:#94a3b8">/'+c.total+'</span>':'')+'</div>'
           +'</td>';
       });
@@ -16535,7 +16535,7 @@ function _buildPrnMockTableHTML(data,emptyRows,isPrint){
     h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center">'+r.num+'</td>';
     h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r.name)+'</td>';
     h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;white-space:nowrap">'+esc(r.date)+'</td>';
-    h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:bold"><div style="display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap;overflow:hidden">'+(r.medal?'<span style="font-size:'+_fs(13,isPrint)+';line-height:1;flex-shrink:0">'+_prnMedalIcon(r.medal)+'</span>':'')+'<span>'+r.marks+'</span></div></td>';
+    h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:bold;overflow:visible"><div style="display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap;overflow:visible;padding:2px 0 1px">'+(r.medal?'<span style="font-size:'+_fs(13,isPrint)+';line-height:1.25;overflow:visible;flex-shrink:0">'+_prnMedalIcon(r.medal)+'</span>':'')+'<span>'+r.marks+'</span></div></td>';
     h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;color:#64748b">'+r.total+'</td>';
     h+='<td style="border:1px solid #cbd5e1;'+CELL+'text-align:center;font-weight:600;color:#0f172a">'+pctStr+'</td>';
     h+='</tr>';
