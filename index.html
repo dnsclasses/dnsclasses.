@@ -6570,9 +6570,13 @@ function openGenericPicker(selectId){
   if(titleEl)titleEl.textContent=(prevLabel&&prevLabel.tagName==='LABEL')?prevLabel.textContent:'Select';
   if(!opts.length){
     listEl.innerHTML='<div style="text-align:center;color:var(--sub);padding:20px;font-size:13px">No options available.</div>';
-  } else if(selectId==='pg-student'){
+  } else if(selectId==='pg-student'||selectId==='prn-mock-student'){
     var pgHtml='',pgSchool='';
+    if(selectId==='prn-mock-student'&&opts.some(function(o){return o.value==='__ALL__';})){
+      pgHtml+='<div data-gpval="__ALL__" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin-bottom:8px;border-radius:14px;border:1px solid var(--acc);background:rgba(59,130,246,.10);cursor:pointer;color:var(--txt);font-size:14px;font-weight:800"><span><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px;margin-right:5px">groups</span>All Students</span><span style="color:var(--sub);font-size:16px">\u203a</span></div>';
+    }
     opts.forEach(function(o){
+      if(selectId==='prn-mock-student'&&o.value==='__ALL__')return;
       var school=o.getAttribute('data-school')||'School not specified';
       if(school!==pgSchool){
         pgSchool=school;
@@ -6580,7 +6584,7 @@ function openGenericPicker(selectId){
       }
       var pgStatus=o.getAttribute('data-status');
       var pgFormer=pgStatus==='discontinued'||pgStatus==='inactive';
-      pgHtml+='<div data-gpval="'+esc(o.value)+'" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin:6px 0 0;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);cursor:pointer;color:'+(pgFormer?'#ef4444':'var(--txt)')+';font-size:14px;font-weight:'+(pgFormer?'800':'600')+';'+(pgFormer?'pointer-events:none;opacity:1;':'')+'">'+esc(o.textContent)+(pgFormer?'<span style="font-size:12px;color:#ef4444">Inactive</span>':'<span style="color:var(--sub);font-size:16px">\u203a</span>')+'</div>';
+      pgHtml+='<div data-gpval="'+esc(o.value)+'" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;margin:6px 0 0;border-radius:14px;border:1px solid var(--ibdr);background:var(--ibg);cursor:'+(pgFormer?'not-allowed':'pointer')+';color:'+(pgFormer?'#ef4444':'var(--txt)')+';font-size:14px;font-weight:'+(pgFormer?'800':'600')+';'+(pgFormer?'pointer-events:none;opacity:1;':'')+'">'+esc(o.textContent)+(pgFormer?'<span style="font-size:12px;color:#ef4444">'+(pgStatus==='discontinued'?'LEFT':'INACTIVE')+'</span>':'<span style="color:var(--sub);font-size:16px">\u203a</span>')+'</div>';
     });
     listEl.innerHTML=pgHtml;
     listEl.querySelectorAll('[data-gpval]').forEach(function(it){
@@ -16224,10 +16228,14 @@ function prnMockClassChanged(){
   if(!el)return;
   if(!cls){el.innerHTML='<option value="">Select class first...</option>';el.disabled=true;_gpSync('prn-mock-student','prn-mock-student-btn');return;}
   var prev=el.value||'';
-  var studs=_getPrnMockStudents().slice().sort(function(a,b){return a.name.localeCompare(b.name);});
+  var studs=_getPrnMockStudents().slice();
+  _sortTestAlertStudents(studs);
   el.innerHTML='<option value="">Select student...</option>';
   if(studs.length)el.innerHTML+='<option value="__ALL__">All Students</option>';
-  studs.forEach(function(s){el.innerHTML+='<option value="'+s.id+'">'+esc(_studentDisplayName(s))+(s.school?' ('+esc(s.school)+')':'')+'</option>';});
+  studs.forEach(function(s){
+    var school=_testRecordSchoolName(s),status=s.status==='discontinued'?'discontinued':(s.status==='inactive'?'inactive':'');
+    el.innerHTML+='<option value="'+s.id+'" data-school="'+esc(school)+'" data-status="'+status+'">'+esc(_studentDisplayName(s))+(school?' ('+esc(school)+')':'')+'</option>';
+  });
   el.disabled=!studs.length;
   if(prev==='__ALL__'&&studs.length)el.value='__ALL__';
   else if(studs.some(function(s){return String(s.id)===String(prev);})){el.value=prev;}
