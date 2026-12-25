@@ -148,6 +148,14 @@ body.light .hdr{background:linear-gradient(135deg,#1d4ed8,#1e40af);border-color:
 .m3seg-btn{flex:1;padding:8px 6px;border-radius:13px;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;background:transparent;color:var(--m3seg-txt);border:none;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}
 .m3seg-btn .material-symbols-outlined{font-size:16px}
 .m3seg-btn.on{background:var(--m3seg-active);color:var(--m3seg-activetxt);box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.modern-segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:3px;gap:3px;box-shadow:0 3px 8px rgba(15,23,42,.12)}
+.modern-segment .m3seg-btn{min-width:0;min-height:36px;padding:5px 7px;border-radius:10px;font-size:11.5px;font-weight:800;line-height:1.1;gap:5px;color:var(--sub);text-align:center;overflow:visible;transition:transform .16s ease,background .16s ease,box-shadow .16s ease,color .16s ease}
+.modern-segment .m3seg-btn:not(.on):hover{background:var(--ibg);color:var(--txt)}
+.modern-segment .m3seg-btn.on{background:#2563eb;color:#fff;box-shadow:0 4px 9px rgba(37,99,235,.3);transform:translateY(-1px)}
+.modern-segment .segment-icon{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:var(--ibg);color:var(--acc);font-size:15px;line-height:1;flex:0 0 22px}
+.modern-segment .m3seg-btn.on .segment-icon{background:rgba(255,255,255,.2);color:#fff}
+.modern-segment .segment-label{display:inline-block;min-width:0;white-space:nowrap;line-height:1.15}
+body.light .modern-segment{box-shadow:0 4px 12px rgba(30,64,175,.12)}
 .wrap{padding:12px;max-width:860px;margin:0 auto}
 .mc{background:var(--card);border-radius:20px;padding:14px;margin-bottom:10px;border:1px solid var(--bdr);box-shadow:var(--shadow-sm)}
 .pbtn{display:block;width:100%;padding:14px;border-radius:16px;font-weight:bold;font-size:15px;font-family:inherit;background:linear-gradient(135deg,var(--btn),color-mix(in srgb,var(--btn) 80%,#000));color:var(--btntxt);border:none;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);letter-spacing:.3px;transition:all .2s}
@@ -541,18 +549,18 @@ body.light .m3-search-bar .material-symbols-outlined{color:#64748B}
     </div>
   </div>
   <!-- Mark / History tab buttons -->
-  <div style="display:flex;justify-content:center;margin-bottom:8px">
-    <div class="m3seg" style="max-width:280px;width:100%">
-      <button id="att-mode-mark" class="m3seg-btn on" onclick="setAttMode('mark')"><span class="material-symbols-outlined">edit_calendar</span>Mark</button>
-      <button id="att-mode-hist" class="m3seg-btn" onclick="setAttMode('hist')"><span class="material-symbols-outlined">history</span>History</button>
+  <div style="display:flex;justify-content:center;margin-bottom:12px">
+    <div class="m3seg modern-segment" style="width:100%">
+      <button id="att-mode-mark" class="m3seg-btn on" onclick="setAttMode('mark')"><span class="material-symbols-outlined segment-icon">edit_calendar</span><span class="segment-label">Mark</span></button>
+      <button id="att-mode-hist" class="m3seg-btn" onclick="setAttMode('hist')"><span class="material-symbols-outlined segment-icon">history</span><span class="segment-label">History</span></button>
     </div>
   </div>
   <!-- STICKY month navigator: shown in History mode only -->
   <div id="hist-sticky-nav" style="display:none;padding:4px 0 4px;border-top:1px solid var(--bdr)">
-    <div style="display:flex;justify-content:center;margin-bottom:8px">
-      <div class="m3seg" style="max-width:260px;width:100%">
-        <button id="hist-mode-monthly" class="m3seg-btn on" onclick="setHistMode('monthly')"><span class="material-symbols-outlined">calendar_month</span>Monthly</button>
-        <button id="hist-mode-overall" class="m3seg-btn" onclick="setHistMode('overall')"><span class="material-symbols-outlined">public</span>Overall</button>
+    <div style="display:flex;justify-content:center;margin-bottom:12px">
+      <div class="m3seg modern-segment" style="width:100%">
+        <button id="hist-mode-monthly" class="m3seg-btn on" onclick="setHistMode('monthly')"><span class="material-symbols-outlined segment-icon">calendar_month</span><span class="segment-label">Monthly</span></button>
+        <button id="hist-mode-overall" class="m3seg-btn" onclick="setHistMode('overall')"><span class="material-symbols-outlined segment-icon">public</span><span class="segment-label">Overall</span></button>
       </div>
     </div>
     <div id="hist-month-nav" style="display:flex;align-items:center;justify-content:center">
@@ -613,9 +621,9 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
 .tr-pbtn:active{transform:scale(.97)}
 </style>
 <div id="v-poster" class="hidden" style="min-height:200px;padding:10px 14px 100px">
-  <div class="m3seg" style="margin-bottom:12px">
-    <button id="pg-tab-ch" class="m3seg-btn on" onclick="pgSwitchView('chapters')"><span class="material-symbols-outlined" style="font-size:16px">menu_book</span>Chapters</button>
-    <button id="pg-tab-mock" class="m3seg-btn" onclick="pgSwitchView('mock')"><span class="material-symbols-outlined" style="font-size:16px">bar_chart</span>Mock Exams</button>
+  <div class="m3seg modern-segment" style="margin-bottom:12px">
+    <button id="pg-tab-ch" class="m3seg-btn on" onclick="pgSwitchView('chapters')"><span class="material-symbols-outlined segment-icon">menu_book</span><span class="segment-label">Chapters</span></button>
+    <button id="pg-tab-mock" class="m3seg-btn" onclick="pgSwitchView('mock')"><span class="material-symbols-outlined segment-icon">bar_chart</span><span class="segment-label">Mock Exams</span></button>
   </div>
   <button id="pg-test-alert-btn" onclick="openTestAlertModal()" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid rgba(37,211,102,.5);cursor:pointer;font-weight:800;font-size:13px;touch-action:manipulation;background:rgba(37,211,102,.1);color:var(--wa-green);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:7px"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px">campaign</span>Send Test Alert on WhatsApp</button>
   <button id="pg-mock-rank-btn" onclick="openMockRankings()" style="width:100%;padding:11px;border-radius:14px;border:1.5px solid rgba(245,158,11,.55);cursor:pointer;font-weight:800;font-size:13px;touch-action:manipulation;background:rgba(245,158,11,.12);color:#d97706;margin-bottom:14px;display:none;align-items:center;justify-content:center;gap:7px"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px">emoji_events</span>Mock Rankings</button>
@@ -1058,6 +1066,19 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   <div style="display:flex;gap:10px">
     <button onclick="closeM('mock-finish-confirm-modal')" style="flex:1;padding:12px;border-radius:12px;background:var(--ibg);color:var(--txt);font-weight:bold;font-size:14px;border:1px solid var(--ibdr);cursor:pointer">Cancel</button>
     <button id="mock-finish-confirm-btn" style="flex:1;padding:12px;border-radius:12px;background:#ef4444;color:#fff;font-weight:bold;font-size:14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.2)">Finish</button>
+  </div>
+</div></div>
+
+<div id="mock-delete-confirm-modal" class="modal hidden" onclick="closeM('mock-delete-confirm-modal')" style="z-index:350">
+<div class="mbox" onclick="event.stopPropagation()" style="max-width:340px;text-align:center;padding:24px">
+  <div style="width:56px;height:56px;border-radius:50%;background:rgba(239,68,68,0.1);color:var(--m3-red);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+    <span class="material-symbols-outlined" style="font-size:32px">delete_forever</span>
+  </div>
+  <div style="font-weight:800;font-size:18px;color:var(--txt);margin-bottom:8px">Remove Mock Timer?</div>
+  <div style="font-size:14px;color:var(--sub);margin-bottom:24px;line-height:1.5">Are you sure you want to remove this mock timer? This action can be undone.</div>
+  <div style="display:flex;gap:10px">
+    <button onclick="closeM('mock-delete-confirm-modal')" style="flex:1;padding:12px;border-radius:12px;background:var(--ibg);color:var(--txt);font-weight:bold;font-size:14px;border:1px solid var(--ibdr);cursor:pointer">Cancel</button>
+    <button id="mock-delete-confirm-btn" style="flex:1;padding:12px;border-radius:12px;background:#ef4444;color:#fff;font-weight:bold;font-size:14px;border:none;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.2)">Remove</button>
   </div>
 </div></div>
 
@@ -10343,6 +10364,15 @@ function showMockFinishConfirm(sid,eid){
   };
   openM('mock-finish-confirm-modal');
 }
+function showMockDeleteConfirm(sid,eid){
+  var btn=document.getElementById('mock-delete-confirm-btn');
+  if(!btn)return;
+  btn.onclick=function(){
+    closeM('mock-delete-confirm-modal');
+    mockDeleteExam(sid,eid);
+  };
+  openM('mock-delete-confirm-modal');
+}
 function backupToFile(){var encoded=createBackupPayload();var now=new Date(),dd=String(now.getDate()).padStart(2,'0'),mm=String(now.getMonth()+1).padStart(2,'0'),yy=now.getFullYear();var fname=BACKUP_PREFIX+dd+'-'+mm+'-'+yy+'.dnsbak';var blob=new Blob([encoded],{type:'application/octet-stream'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},1000);showToast('Backup saved: '+fname);}
 function restoreFromFile(input){
   var file=input.files[0];if(!file)return;
@@ -14083,7 +14113,7 @@ function mockStartTimer(sid,id){var e=_mockGet(sid,id);if(!e||_mockIsCompleted(e
 function mockPauseTimer(sid,id){var e=_mockGet(sid,id);if(!e||(!e.startedAt&&!e.endsAt))return;e.remainingSeconds=_mockRemainingSeconds(e);e.timerState='paused';delete e.startedAt;delete e.endsAt;saveDB();renderAllOngoingMocks();renderMockTimerAlerts();}
 function mockResumeTimer(sid,id){var e=_mockGet(sid,id);if(!e||e.timerState!=='paused')return;var left=Math.max(0,Number(e.remainingSeconds)||0);e.startedAt=Date.now();e.endsAt=Date.now()+left*1000;e.timerState='running';delete e.remainingSeconds;delete e.dashboardHidden;saveDB();renderAllOngoingMocks();renderMockTimerAlerts();}
 function mockResetTimer(sid,id){var e=_mockGet(sid,id);if(!e||_mockIsCompleted(e))return;var mins=Math.max(1,Number(e.durationMinutes)||180);e.startedAt=Date.now();e.endsAt=Date.now()+mins*60000;e.timerState='running';delete e.remainingSeconds;delete e.dashboardHidden;delete _mockAlarmPlayed[sid+'-'+id];saveDB();renderAllOngoingMocks();renderMockTimerAlerts();showToast('Timer reset');}
-function mockAdjustTimer(sid,id,delta){var e=_mockGet(sid,id);if(!e||_mockIsCompleted(e))return;var left=_mockRemainingSeconds(e);if(left===null){e.durationMinutes=Math.max(1,(Number(e.durationMinutes)||60)+delta);saveDB();renderAllOngoingMocks();renderMockTimerAlerts();return;}var next=Math.max(60,left+delta*60);if(e.timerState==='paused'){e.remainingSeconds=next;}else{e.endsAt=Date.now()+next*1000;e.startedAt=Date.now();}saveDB();renderAllOngoingMocks();renderMockTimerAlerts();}
+function mockAdjustTimer(sid,id,delta){var e=_mockGet(sid,id);if(!e||_mockIsCompleted(e))return;pushUndo();var left=_mockRemainingSeconds(e);if(left===null){e.durationMinutes=Math.max(1,(Number(e.durationMinutes)||60)+delta);saveDB();renderAllOngoingMocks();renderMockTimerAlerts();return;}var next=Math.max(60,left+delta*60);if(e.timerState==='paused'){e.remainingSeconds=next;}else{e.endsAt=Date.now()+next*1000;e.startedAt=Date.now();}saveDB();renderAllOngoingMocks();renderMockTimerAlerts();}
 function _mockRefreshTimers(){document.querySelectorAll('[data-mock-timer]').forEach(function(el){var parts=el.getAttribute('data-mock-timer').split('-'),sid=Number(parts[0]),id=Number(parts[1]),e=_mockGet(sid,id);if(!e)return;var left=_mockRemainingSeconds(e);if(left===null)return;var total=Math.max(60,(Number(e.durationMinutes)||60)*60),expired=left===0,paused=e.timerState==='paused',time=el.querySelector('[data-mock-time]'),progress=el.querySelector('[data-mock-progress]'),ribbon=el.closest('[data-mock-ribbon]');if(time)time.textContent=_mockFormatTime(left);if(progress){progress.style.width=Math.max(0,Math.min(100,left/total*100))+'%';if(expired)progress.style.background=(typeof isDark!=='undefined'&&isDark?'#f87171':'#dc2626');}if(ribbon)ribbon.style.animation=expired?'mockExpiredBlink 1s infinite':'';if(expired){el.querySelectorAll('button')[0].textContent='↻ Reset';if(!paused)_mockPlayAlarm(sid+'-'+id);}});renderMockTimerAlerts();}
 function _mockEnsureTimerInterval(){if(_mockTimerInterval)return;_mockTimerInterval=setInterval(_mockRefreshTimers,1000);}
 _mockEnsureTimerInterval();
@@ -14457,7 +14487,7 @@ function renderAllOngoingMocks(){
     var ribbonBg=isRunning?(darkRibbon?'rgba(34,197,94,.20)':'rgba(34,197,94,.08)'):isExpired?(darkRibbon?'rgba(239,68,68,.20)':'rgba(239,68,68,.08)'):(darkRibbon?'rgba(245,158,11,.22)':'rgba(245,158,11,.16)');
     h+='<div data-mock-ribbon="'+stu.id+'-'+e.id+'" style="display:flex;flex-direction:column;gap:5px;padding:7px 8px;background:'+ribbonBg+';border-radius:9px;border:1px solid '+ribbonBorder+';min-width:0;box-sizing:border-box;'+(isExpired?'animation:mockExpiredBlink 1s infinite;':'')+'">';
     h+='<div style="width:100%;min-width:0"><div style="display:flex;align-items:baseline;gap:6px;overflow:hidden;white-space:nowrap"><span style="font-size:14px;font-weight:900;color:var(--txt);overflow:hidden;text-overflow:ellipsis">'+esc(_studentDisplayName(stu))+'</span><span style="font-size:12px;font-weight:800;color:'+ribbonColor+';overflow:hidden;text-overflow:ellipsis">· '+(e.name?esc(e.name):'Mock')+'</span></div><div style="font-size:10px;color:var(--sub);margin-top:2px">Started: '+fmtD(e.dateGiven)+'</div></div>';
-    h+='<div style="width:100%;min-width:0">'+_mockTimerMarkup(stu.id,e,'<button onclick="mockEditExam('+stu.id+','+e.id+')" style="padding:5px 7px;min-height:28px;border-radius:7px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.15);color:#f59e0b;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer">✏️ EDIT</button><button onclick="mockDeleteExam('+stu.id+','+e.id+')" style="padding:5px 7px;min-height:28px;border-radius:7px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.12);color:'+(isDark?'#f87171':'#ef4444')+';font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer">✕ DELETE</button>')+'</div>';
+    h+='<div style="width:100%;min-width:0">'+_mockTimerMarkup(stu.id,e,'<button onclick="mockEditExam('+stu.id+','+e.id+')" style="padding:5px 7px;min-height:28px;border-radius:7px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.15);color:#f59e0b;font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer">✏️ EDIT</button><button onclick="showMockDeleteConfirm('+stu.id+','+e.id+')" style="padding:5px 7px;min-height:28px;border-radius:7px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.12);color:'+(isDark?'#f87171':'#ef4444')+';font-size:9px;font-weight:900;white-space:nowrap;cursor:pointer">✕ DELETE</button>')+'</div>';
     h+='</div>';
   });
   h+='</div></div>';
