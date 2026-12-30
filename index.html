@@ -237,6 +237,17 @@ body.light input[type="date"],body.light input[type="month"],body.light input[ty
 .dns-cal-action.primary{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .hidden{display:none!important}
 *{-webkit-tap-highlight-color:transparent}
+/* Dashboard detail dialogs use the app's existing Material-style card and theme tokens. */
+.dash-dialog-overlay{position:fixed;inset:0;height:100vh;height:100dvh;z-index:1800;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:m3FadeIn .18s ease both}
+#dash-dialog.hidden{display:none!important}
+.dash-dialog-box{display:flex;flex-direction:column;width:min(100%,620px);min-height:0;max-height:min(88vh,820px);max-height:min(calc(100dvh - 32px),820px);background:var(--card);color:var(--txt);border:1px solid var(--bdr);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden;animation:dashDialogIn .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dashDialogIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.dash-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid var(--bdr);background:var(--card);flex-shrink:0}
+.dash-dialog-title{font-size:16px;font-weight:800;line-height:1.25;color:var(--txt)}
+.dash-dialog-close{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--bdr);border-radius:12px;background:var(--ibg);color:var(--sub);cursor:pointer}
+.dash-dialog-close:hover{color:var(--txt);background:var(--m3seg-track)}
+.dash-dialog-body{flex:1 1 auto;min-height:0;padding:14px 16px 18px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+@media(max-width:520px),(max-height:600px){.dash-dialog-overlay{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));align-items:flex-start;overflow:hidden;-webkit-backdrop-filter:none;backdrop-filter:none}.dash-dialog-box{max-height:calc(100vh - 20px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);margin:auto 0;border-radius:20px}.dash-dialog-head{padding:13px 14px}.dash-dialog-body{padding:12px 12px 16px}}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:30px;font-weight:bold;font-size:15px;z-index:300000;color:#fff;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 .flabel{font-size:13px;color:var(--sub);display:block;margin-bottom:5px;letter-spacing:0.02em;font-weight:bold}
 .fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -3355,6 +3366,7 @@ function _clearOverlayBlur(){
 }
 // ═══ NAVIGATION ═══
 function go(v,noPush){
+  if(typeof closeDashboardDialog==='function')closeDashboardDialog();
   document.querySelectorAll('.modal:not(.hidden)').forEach(function(m){m.classList.add('hidden');});
   var prev=curView;
   curView=v;
@@ -3407,11 +3419,61 @@ function go(v,noPush){
 function refresh(){if(curView==='dash'){renderDash();var hb=document.getElementById('dash-hw-block');if(hb&&!hb.classList.contains('hidden'))renderDashHwCharts();}else if(curView==='byclass')renderByClass();else if(curView==='profile')renderProfile();else if(curView==='attend')renderAttend();else if(curView==='manager')renderManager();else if(curView==='settings'){renderSettingsView();var _bb=document.getElementById('settings-backup-block'),_ab=document.getElementById('settings-alerts-block');if(_bb&&!_bb.classList.contains('hidden'))renderBackupView();if(_ab&&!_ab.classList.contains('hidden'))renderAlertsView();}else if(curView==='sessions')renderSessionsView();else if(curView==='investments')renderInvestments();else if(curView==='report'&&_rptCurrentSid)generateReport(_rptCurrentSid);else if(curView==='printables'){if(prnMode==='chart')renderPrnChart();else if(prnMode==='mock')renderPrnMock();else if(prnMode==='copies')renderTestCopies();} _applySelectTheme();}
 
 // ═══ DASHBOARD ═══
+var _dashDialog=null,_dashDialogBody=null,_dashDialogTitle=null;
+var _dashDialogSource=null,_dashDialogPlaceholder=null,_dashDialogWasHidden=false,_dashDialogOldOverflow='';
+function _ensureDashboardDialog(){
+  if(_dashDialog)return;
+  _dashDialog=document.createElement('div');
+  _dashDialog.id='dash-dialog';
+  _dashDialog.className='dash-dialog-overlay hidden';
+  _dashDialog.setAttribute('role','presentation');
+  _dashDialog.innerHTML='<div class="dash-dialog-box" role="dialog" aria-modal="true" aria-labelledby="dash-dialog-title" tabindex="-1"><div class="dash-dialog-head"><div id="dash-dialog-title" class="dash-dialog-title"></div><button type="button" class="dash-dialog-close" aria-label="Close dialog" title="Close" onclick="closeDashboardDialog()"><span class="material-symbols-outlined">close</span></button></div><div id="dash-dialog-body" class="dash-dialog-body"></div></div>';
+  _dashDialogBody=_dashDialog.querySelector('#dash-dialog-body');
+  _dashDialogTitle=_dashDialog.querySelector('#dash-dialog-title');
+  _dashDialog.addEventListener('click',function(e){if(e.target===_dashDialog)closeDashboardDialog();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_dashDialog&&!_dashDialog.classList.contains('hidden'))closeDashboardDialog();});
+  document.body.appendChild(_dashDialog);
+}
+function openDashboardDialog(title,source){
+  if(!source)return;
+  _ensureDashboardDialog();
+  if(_dashDialogSource&&_dashDialogSource!==source)closeDashboardDialog(true);
+  if(!_dashDialogSource){
+    _dashDialogPlaceholder=document.createComment('dashboard dialog content');
+    source.parentNode.insertBefore(_dashDialogPlaceholder,source);
+    _dashDialogWasHidden=source.classList.contains('hidden');
+    _dashDialogSource=source;
+    source.classList.remove('hidden');
+    _dashDialogBody.appendChild(source);
+    _dashDialogOldOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+  }
+  _dashDialogTitle.textContent=title||'Dashboard details';
+  _dashDialog.classList.remove('hidden');
+  _dashDialog.querySelector('[role="dialog"]').focus({preventScroll:true});
+}
+function closeDashboardDialog(keepFilter){
+  if(!_dashDialogSource){if(_dashDialog)_dashDialog.classList.add('hidden');return;}
+  var wasFilter=_dashDialogSource.id==='dash-content'&&!!dashFilter;
+  var source=_dashDialogSource,placeholder=_dashDialogPlaceholder,wasHidden=_dashDialogWasHidden;
+  if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(source,placeholder);placeholder.parentNode.removeChild(placeholder);}
+  if(wasHidden)source.classList.add('hidden');
+  _dashDialogSource=null;_dashDialogPlaceholder=null;_dashDialogWasHidden=false;
+  if(_dashDialog)_dashDialog.classList.add('hidden');
+  document.body.style.overflow=_dashDialogOldOverflow;
+  if(wasFilter&&!keepFilter){dashFilter=null;if(curView==='dash')renderDash();}
+  _updateDashSmallCards();
+}
+function _dashboardFilterTitle(filter){
+  var titles={active:'Active students',inactive:'Left students',allstu:'All students',due:'Due today',pending:'Pending fees',contabsent:'Continuously absent',highabsent:'High absence',paid:'Paid fees'};
+  if(filter&&filter.indexOf('cls_')===0)return 'Class '+filter.slice(4)+' students';
+  return titles[filter]||'Dashboard details';
+}
 function setFilter(f){
+  if(_dashDialogSource&&_dashDialogSource.id!=='dash-content')closeDashboardDialog();
   dashFilter=(dashFilter===f)?null:f;
   var mode=(db.settings&&db.settings.dashExpandMode)||'accordion';
   if(mode==='single'&&dashFilter){
-    // Close every new-card section too, so only one thing is open across the whole dashboard
     DASH_CARD_NAMES.forEach(function(n){
       var bId=n==='daily'?'dash-daily-block-wrap':'dash-'+n+'-block';
       var b=document.getElementById(bId);
@@ -3419,6 +3481,8 @@ function setFilter(f){
     });
   }
   renderDash();
+  if(dashFilter){openDashboardDialog(_dashboardFilterTitle(dashFilter),document.getElementById('dash-content'));}
+  else if(_dashDialogSource&&_dashDialogSource.id==='dash-content')closeDashboardDialog(true);
 }
 
 var _admYear=null,_admMonth=null;
@@ -3803,32 +3867,23 @@ function toggleDashSection(name){
   var blockId=name==='daily'?'dash-daily-block-wrap':'dash-'+name+'-block';
   var block=document.getElementById(blockId);
   if(!block)return;
-  var mode=(db.settings&&db.settings.dashExpandMode)||'accordion';
-  var wasOpen=!block.classList.contains('hidden');
-  var nowHidden;
-  if(mode==='single'){
-    // Close every section first, so only one is ever open at a time
-    DASH_CARD_NAMES.forEach(function(n){
-      var bId=n==='daily'?'dash-daily-block-wrap':'dash-'+n+'-block';
-      var b=document.getElementById(bId);
-      if(b)b.classList.add('hidden');
-    });
-    // Also close whatever old-style filter card (Due Today/Pending/etc.) was open
-    if(dashFilter){dashFilter=null;renderDash();}
-    // If it was already the open one, leave it closed (acts as a toggle-off); otherwise open it
-    nowHidden=wasOpen;
-    if(!nowHidden)block.classList.remove('hidden');
-  } else {
-    nowHidden=block.classList.toggle('hidden');
-  }
+  if(_dashDialogSource===block){closeDashboardDialog();return;}
+  if(_dashDialogSource)closeDashboardDialog();
+  if(dashFilter){dashFilter=null;renderDash();}
+  DASH_CARD_NAMES.forEach(function(n){
+    var bId=n==='daily'?'dash-daily-block-wrap':'dash-'+n+'-block';
+    var b=document.getElementById(bId);
+    if(b)b.classList.add('hidden');
+  });
+  block.classList.remove('hidden');
+  if(name==='collect'){renderDashCollections();renderIncomeGraph();}
+  if(name==='daily')renderDailyCollection();
+  if(name==='admissions')renderDashAdmissions();
+  if(name==='tests')renderDashTests();
+  if(name==='hw')renderDashHwCharts();
+  var titles={collect:'Collections',daily:'Daily collection',admissions:'Admissions',tests:'Tests',hw:'Ongoing homework'};
+  openDashboardDialog(titles[name]||'Dashboard details',block);
   _updateDashSmallCards();
-  if(!nowHidden){
-    if(name==='collect'){renderDashCollections();renderIncomeGraph();}
-    if(name==='daily')renderDailyCollection();
-    if(name==='admissions')renderDashAdmissions();
-    if(name==='tests')renderDashTests();
-    if(name==='hw')renderDashHwCharts();
-  }
 }
 function toggleDashExpandMode(){
   if(!db.settings)db.settings={};
@@ -4008,11 +4063,6 @@ function renderDash(){
   _updateDashTestsBadge();
   _updateDashModeLabel();
   _updateAttendFlash();
-  var _hasTodayTest=((db.settings&&db.settings.testReminders)||[]).some(function(r){return _testDaysUntil(r.date)===0&&!r.flashStopped;});
-  if(_hasTodayTest){
-    var _tb=document.getElementById('dash-tests-block'),_tcard=document.getElementById('fc-dash-tests');
-    if(_tb&&_tb.classList.contains('hidden')){_tb.classList.remove('hidden');if(_tcard)_tcard.style.boxShadow='0 0 0 2px currentColor';}
-  }
   renderDashTests();
   // Session banner
   var _bnr=document.getElementById('dash-session-banner');
