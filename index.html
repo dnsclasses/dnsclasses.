@@ -246,6 +246,7 @@ body.dash-dialog-open #v-dash #dash-admissions-block,
 body.dash-dialog-open #v-dash #dash-tests-block,
 body.dash-dialog-open #v-dash #dash-hw-block,
 body.dash-dialog-open #v-dash #dash-content{display:none!important}
+#dash-mock-timer-dialog{background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
 .dash-dialog-overlay{position:fixed;inset:0;height:100vh;height:100dvh;z-index:1800;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:m3FadeIn .18s ease both}
 #dash-dialog.hidden{display:none!important}
 .dash-dialog-box{display:flex;flex-direction:column;width:min(100%,620px);min-height:0;max-height:min(88vh,820px);max-height:min(calc(100dvh - 32px),820px);background:var(--card);color:var(--txt);border:1px solid var(--bdr);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:hidden;animation:dashDialogIn .2s cubic-bezier(.2,.8,.2,1) both}
@@ -6688,7 +6689,8 @@ function sendMRText(){
 // ═══ PHONE PICKER + WA ═══
 function showPhonePicker(ph,blob,fname,msg){
   var overlay=document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:300';
+  var pickerZ=document.body.classList.contains('dash-dialog-open')?'2600':'300';
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:'+pickerZ;
   var box=document.createElement('div');
   box.style.cssText='background:'+cBg()+';border-radius:18px 18px 0 0;padding:22px;width:100%;max-width:480px;border:1px solid '+cBdr();
   var subtitle=blob?'Image will be saved to gallery then WhatsApp opens':'Select number to open WhatsApp';
