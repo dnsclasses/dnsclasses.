@@ -913,13 +913,13 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
   <div id="mock-rankings-modal" class="modal hidden" onclick="closeM('mock-rankings-modal')" style="z-index:20000">
     <div class="mbox" onclick="event.stopPropagation()" style="max-width:560px;max-height:88vh;overflow-y:auto;padding:16px 14px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px">
-        <div style="font-weight:900;font-size:18px;color:var(--txt);display:flex;align-items:center;gap:7px"><span class="material-symbols-outlined" style="font-size:22px;color:#f59e0b">emoji_events</span>Mock Rankings</div>
+        <div style="font-weight:900;font-size:18px;color:var(--txt);display:flex;align-items:center;gap:7px;flex:1;min-width:0"><span class="material-symbols-outlined" style="font-size:22px;color:#f59e0b;flex-shrink:0">emoji_events</span><span id="mock-rankings-title" style="min-width:0;overflow-wrap:anywhere">Mock Rankings</span></div>
         <button onclick="closeM('mock-rankings-modal')" aria-label="Close mock rankings" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-size:22px;cursor:pointer">×</button>
       </div>
       <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-bottom:14px">Compare completed scores for the same mock and see where each student stands in the class.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
         <div><label class="flabel" for="mock-rank-class">CLASS</label><select id="mock-rank-class" onchange="mockRankingsClassChanged();_gpSync('mock-rank-class','mock-rank-class-btn')" style="display:none"><option value="">Select class...</option></select><button type="button" id="mock-rank-class-btn" onclick="openGenericPicker('mock-rank-class')" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-size:13px;text-align:left;cursor:pointer">Select class...</button></div>
-        <div><label class="flabel" for="mock-rank-name">MOCK NAME</label><select id="mock-rank-name" onchange="renderMockRankings();_gpSync('mock-rank-name','mock-rank-name-btn')" style="display:none"><option value="">Select mock...</option></select><button type="button" id="mock-rank-name-btn" onclick="openGenericPicker('mock-rank-name')" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-size:13px;text-align:left;cursor:pointer">Select mock...</button></div>
+        <div><label class="flabel" for="mock-rank-name">MOCK NAME</label><select id="mock-rank-name" onchange="renderMockRankings();_mockRankNamePickerSync()" style="display:none"><option value="">Select mock...</option></select><button type="button" id="mock-rank-name-btn" onclick="openGenericPicker('mock-rank-name')" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ibdr);background:var(--ibg);color:var(--sub);font-size:13px;text-align:left;cursor:pointer">Select mock...</button></div>
       </div>
       <button onclick="shareMockRankingsImage()" style="width:100%;padding:11px 14px;border-radius:13px;border:none;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px;box-shadow:0 3px 8px rgba(18,140,126,.22)"><span class="material-symbols-outlined" style="font-size:17px">share</span>Share Ranking Image</button>
       <div id="mock-rankings-content"></div>
@@ -1911,7 +1911,7 @@ body.light .tr-hdr .tr-sub,body.light .tr-hdr .tr-title{color:#fff}
       <div style="font-weight:bold;font-size:16px;color:var(--acc)"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:-3px;margin-right:4px">fact_check</span>Stu. List</div>
       <div style="display:flex;align-items:center;gap:6px"><button onclick="copyAllTestCopyTimings()" style="padding:5px 12px;border-radius:20px;border:1px solid var(--acc);background:rgba(59,130,246,.12);color:var(--acc);font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">content_copy</span>Copy All</button><button onclick="resetTestCopyReceived()" style="padding:5px 12px;border-radius:20px;border:1px solid #ef4444;background:rgba(239,68,68,.12);color:#ef4444;font-size:12px;font-weight:bold;cursor:pointer"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">restart_alt</span>Reset</button></div>
     </div>
-    <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-bottom:12px">Tick the students whose test copies are with you. Enter each class timing, then use its Copy button or Copy All to share only the filled timings. The Names button still copies pending test-copy reminders.</div>
+    <div style="font-size:12px;color:var(--sub);line-height:1.45;margin-bottom:12px">Tick the students whose test copies are with you. Enter a class timing or an individual override next to a student, then use the Copy button or Copy All. The Names button copies every student name in that class.</div>
     <div id="prn-test-copies-list"></div>
   </div>
 
@@ -6689,8 +6689,7 @@ function sendMRText(){
 // ═══ PHONE PICKER + WA ═══
 function showPhonePicker(ph,blob,fname,msg){
   var overlay=document.createElement('div');
-  var pickerZ=document.body.classList.contains('dash-dialog-open')?'2600':'300';
-  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:'+pickerZ;
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:99999;isolation:isolate';
   var box=document.createElement('div');
   box.style.cssText='background:'+cBg()+';border-radius:18px 18px 0 0;padding:22px;width:100%;max-width:480px;border:1px solid '+cBdr();
   var subtitle=blob?'Image will be saved to gallery then WhatsApp opens':'Select number to open WhatsApp';
@@ -6700,16 +6699,16 @@ function showPhonePicker(ph,blob,fname,msg){
     var btn=document.createElement('button');
     btn.style.cssText='width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(37,211,102,.35);background:rgba(37,211,102,.1);color:'+cTxt()+';text-align:left;margin-bottom:10px;font-size:15px;font-family:inherit;display:flex;justify-content:space-between;align-items:center';
     btn.innerHTML='<span><b>'+p.number+'</b> <span style="font-size:12px;color:var(--sub);margin-left:6px">['+p.tag+']</span></span><span style="color:#25d366;font-size:18px">\u2192</span>';
-    (function(num){btn.onclick=function(){document.body.removeChild(overlay);if(blob)saveImgAndOpenWA(blob,num,fname,msg);else openWAUrl(num,msg||'');};})(p.number);
+    (function(num){btn.onclick=function(e){e.preventDefault();e.stopPropagation();if(overlay.parentNode)overlay.parentNode.removeChild(overlay);if(blob)saveImgAndOpenWA(blob,num,fname,msg);else openWAUrl(num,msg||'');};})(p.number);
     box.appendChild(btn);
   });
   var cancel=document.createElement('button');
   cancel.style.cssText='width:100%;padding:12px;border-radius:14px;border:1px solid var(--ibdr);background:transparent;color:var(--sub);font-family:inherit;font-size:14px;margin-top:4px';
   cancel.textContent='Cancel';
-  cancel.onclick=function(){document.body.removeChild(overlay);};
+  cancel.onclick=function(e){e.preventDefault();e.stopPropagation();if(overlay.parentNode)overlay.parentNode.removeChild(overlay);};
   box.appendChild(cancel);
   overlay.appendChild(box);
-  overlay.onclick=function(e){if(e.target===overlay)document.body.removeChild(overlay);};
+  overlay.onclick=function(e){e.stopPropagation();if(e.target===overlay&&overlay.parentNode)overlay.parentNode.removeChild(overlay);};
   document.body.appendChild(overlay);
 }
 
@@ -14605,11 +14604,16 @@ function mockRankingsClassChanged(){
       if(!groups[key]||first<groups[key].first||(first===groups[key].first&&Number(e.id||0)<groups[key].id))groups[key]={label:label,first:first,id:Number(e.id)||0};
     });
   });
+  var chronologicalKeys=Object.keys(groups).sort(function(a,b){return groups[a].first.localeCompare(groups[b].first)||groups[a].id-groups[b].id||groups[a].label.localeCompare(groups[b].label);});
+  chronologicalKeys.forEach(function(k,i){groups[k].serial=i+1;});
   var old=name.value;
-  name.innerHTML='<option value="">Select mock...</option>'+Object.keys(groups).sort(function(a,b){return groups[b].first.localeCompare(groups[a].first)||groups[b].id-groups[a].id||groups[a].label.localeCompare(groups[b].label);}).map(function(k){return '<option value="'+esc(groups[k].label)+'">'+esc(groups[k].label)+'</option>';}).join('');
+  name.innerHTML='<option value="">Select mock...</option>'+Object.keys(groups).sort(function(a,b){return groups[b].first.localeCompare(groups[a].first)||groups[b].id-groups[a].id||groups[a].label.localeCompare(groups[b].label);}).map(function(k){return '<option value="'+esc(groups[k].label)+'" data-serial="'+groups[k].serial+'">'+esc(groups[k].label)+'</option>';}).join('');
   if(old&&groups[old.toLowerCase()])name.value=groups[old.toLowerCase()].label;
-  _gpSync('mock-rank-name','mock-rank-name-btn');
+  _mockRankNamePickerSync();
   renderMockRankings();
+}
+function _mockRankNamePickerSync(){
+  _gpSync('mock-rank-name','mock-rank-name-btn');
 }
 function shareMockRankingsImage(){
   var cls=document.getElementById('mock-rank-class'),name=document.getElementById('mock-rank-name'),content=document.getElementById('mock-rankings-content');
@@ -14628,7 +14632,8 @@ function shareMockRankingsImage(){
   title.textContent='MOCK RANKING';
   var sub=document.createElement('div');
   sub.style.cssText='font-size:16px;font-weight:800;text-align:center;color:'+(dark?'#cbd5e1':'#475569')+';margin-bottom:15px';
-  sub.textContent=cls.value+'  •  '+name.value;
+  var rankTitle=document.getElementById('mock-rankings-title');
+  sub.textContent='Class '+cls.value+(rankTitle&&rankTitle.textContent!=='Mock Rankings'?'  •  '+name.value+'  •  '+rankTitle.textContent:'');
   source.style.width='100%';source.style.maxWidth='none';source.style.margin='0';
   source.querySelectorAll('[style*="font-size:10px"]').forEach(function(el){el.style.fontSize='12px';});
   source.querySelectorAll('[style*="font-size:11px"]').forEach(function(el){el.style.fontSize='13px';});
@@ -14657,7 +14662,15 @@ function renderMockRankings(){
   var cls=document.getElementById('mock-rank-class'),name=document.getElementById('mock-rank-name'),wrap=document.getElementById('mock-rankings-content');
   if(!cls||!name||!wrap)return;
   var grade=cls.value,mockName=name.value;
-  if(!grade||!mockName){wrap.innerHTML='<div style="text-align:center;color:var(--sub);padding:28px 12px;border:1px dashed var(--ibdr);border-radius:14px">Choose a class and mock name to view the ranking.</div>';return;}
+  var titleEl=document.getElementById('mock-rankings-title');
+  if(!grade||!mockName){if(titleEl)titleEl.textContent='Mock Rankings';wrap.innerHTML='<div style="text-align:center;color:var(--sub);padding:28px 12px;border:1px dashed var(--ibdr);border-radius:14px">Choose a class and mock name to view the ranking.</div>';return;}
+  var selectedMockOption=name.options&&name.selectedIndex>=0?name.options[name.selectedIndex]:null;
+  var mockSerial=selectedMockOption?parseInt(selectedMockOption.getAttribute('data-serial')||'0',10):0;
+  if(!mockSerial)mockSerial=1;
+  var explicitMock=/^mock\s*(?:#\s*)?(\d+)(?:\s*(?:[:\-\u2013\u2014]\s*|\s+)(.*))?$/i.exec(mockName.trim());
+  if(explicitMock)mockSerial=parseInt(explicitMock[1],10)||mockSerial;
+  var rankingMockHeading='Mock: #'+mockSerial;
+  if(titleEl)titleEl.textContent=rankingMockHeading;
   var rows=[];
   (db.students||[]).filter(function(s){return String(s.grade||'')===String(grade);}).forEach(function(stu){
     var matches=((db.mockExams&&db.mockExams[stu.id])||[]).filter(function(e){return _mockIsCompleted(e)&&String(e.name||'Mock Exam').trim().toLowerCase()===mockName.trim().toLowerCase();});
@@ -14666,7 +14679,7 @@ function renderMockRankings(){
     var e=matches[0],pct=e.total?Number(e.marks)/Number(e.total)*100:0;
     rows.push({stu:stu,e:e,pct:pct});
   });
-  rows.sort(function(a,b){return b.pct-a.pct||Number(b.e.marks)-Number(a.e.marks)||String(_studentDisplayName(a.stu)).localeCompare(String(_studentDisplayName(b.stu)));});
+  rows.sort(function(a,b){return Number(b.e.marks)-Number(a.e.marks)||b.pct-a.pct||String(_studentDisplayName(a.stu)).localeCompare(String(_studentDisplayName(b.stu)));});
   if(!rows.length){wrap.innerHTML='<div style="text-align:center;color:var(--sub);padding:28px 12px;border:1px dashed var(--ibdr);border-radius:14px">No completed results found for this mock in '+esc(grade)+'.</div>';return;}
   var top=rows[0],avg=Math.round(rows.reduce(function(sum,r){return sum+r.pct;},0)/rows.length);
   var dark=typeof isDark!=='undefined'&&isDark;
@@ -14677,15 +14690,19 @@ function renderMockRankings(){
   h+='<div style="padding:12px;border-radius:14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(234,179,8,.08));border:1px solid rgba(245,158,11,.55);display:flex;align-items:center;gap:10px">';
   h+='<span class="material-symbols-outlined" style="font-size:30px;color:#f59e0b">emoji_events</span><div style="min-width:0;flex:1"><div style="font-size:10px;font-weight:900;color:'+(dark?'#fbbf24':'#b45309')+';letter-spacing:.7px">CLASS TOPPER</div><div style="font-size:17px;font-weight:900;color:var(--txt);overflow-wrap:anywhere">'+esc(_studentDisplayName(top.stu))+'</div></div><strong style="font-size:20px;color:'+(dark?'#fbbf24':'#b45309')+'">'+top.pct.toFixed(1)+'%</strong></div>';
   h+='<div style="display:flex;flex-direction:column;gap:7px">';
+  var previousMarks=null,currentRank=0;
   rows.forEach(function(row,i){
-    var rank=i+1,medal=rank===1?'\ud83e\udd47':rank===2?'\ud83e\udd48':rank===3?'\ud83e\udd49':'',rankColor=rank===1?'#b45309':rank===2?'#64748b':rank===3?'#c2410c':(dark?'#cbd5e1':'#64748b'),pctColor=row.pct>=90?(dark?'#4ade80':'#15803d'):row.pct>=75?(dark?'#fbbf24':'#b45309'):row.pct>=60?(dark?'#7dd3fc':'#1d4ed8'):(dark?'#f87171':'#dc2626');
+    var marks=Number(row.e.marks);
+    if(i===0){currentRank=1;previousMarks=marks;}
+    else if(marks!==previousMarks){currentRank++;previousMarks=marks;}
+    var rank=currentRank,medal=rank===1?'\ud83e\udd47':rank===2?'\ud83e\udd48':rank===3?'\ud83e\udd49':'',rankColor=rank===1?'#b45309':rank===2?'#64748b':rank===3?'#c2410c':(dark?'#cbd5e1':'#64748b'),pctColor=row.pct>=90?(dark?'#4ade80':'#15803d'):row.pct>=75?(dark?'#fbbf24':'#b45309'):row.pct>=60?(dark?'#7dd3fc':'#1d4ed8'):(dark?'#f87171':'#dc2626');
     h+='<div style="display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:13px;background:var(--card);border:1px solid '+(rank<=3?(rank===1?'rgba(245,158,11,.55)':rank===2?'rgba(148,163,184,.55)':'rgba(194,65,12,.45)'):'var(--ibdr)')+'">';
     h+='<div style="width:29px;text-align:center;font-size:14px;font-weight:900;color:'+rankColor+'">#'+rank+'</div>';
     h+=medal?'<span class="material-symbols-outlined" style="font-size:23px;color:'+rankColor+'">'+medal+'</span>':'<span style="width:23px"></span>';
     h+='<div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:800;color:var(--txt);overflow-wrap:anywhere">'+esc(_studentDisplayName(row.stu))+'</div><div style="font-size:11px;color:var(--sub)">'+esc(String(row.e.marks))+' / '+esc(String(row.e.total))+' marks'+(row.e.dateChecked?' · Checked '+esc(fmtD(row.e.dateChecked)):'')+'</div></div>';
     h+='<strong style="font-size:17px;color:'+pctColor+';white-space:nowrap">'+row.pct.toFixed(1)+'%</strong></div>';
   });
-  h+='</div><div style="font-size:10px;color:var(--sub);text-align:center;margin-top:10px">Ranking is based on percentage, so mocks with different maximum marks can still be compared fairly.</div>';
+  h+='</div>';
   wrap.innerHTML=h;
 }
 function renderAllOngoingMocks(){
@@ -16303,7 +16320,7 @@ function _testCopyStudents(){
   });
 }
 function _testCopyClipboard(text){
-  function ok(){showToast('Pending test-copy names copied!');}
+  function ok(){showToast('Student names copied!');}
   function fallback(){
     var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();
     try{document.execCommand('copy');ok();}catch(e){showToast('Could not copy names',true);}document.body.removeChild(ta);
@@ -16311,10 +16328,10 @@ function _testCopyClipboard(text){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(ok).catch(fallback);else fallback();
 }
 function copyPendingTestCopies(cls,school){
-  var received=(db.settings&&db.settings.testCopyReceived)||{};
-  var pending=_testCopyStudents().filter(function(s){return (s.grade||'Other')===cls&&(!school||String(s.school||'').trim()===school)&&(s.status||'active')==='active'&&!received[String(s.id)];});
-  if(!pending.length){showToast('All test copies are marked received for Class '+cls);return;}
-  _testCopyClipboard('These students have to submit their Test Copies tomorrow\n\n'+pending.map(function(s){return _studentDisplayName(s);}).join('\n'));
+  var className=String(cls||'Other').trim().replace(/\s+/g,' '),schoolName=String(school||'').trim().replace(/\s+/g,' ');
+  var all=_testCopyStudents().filter(function(s){return String(s.grade||'Other').trim().replace(/\s+/g,' ')===className&&String(s.school||'').trim().replace(/\s+/g,' ')===schoolName;});
+  if(!all.length){showToast('No student names found for Class '+className,true);return;}
+  _testCopyClipboard(all.map(function(s){return _studentDisplayName(s);}).join('\n'));
 }
 function _testCopyGroupLabel(cls,school){return 'Class '+cls+(school?' '+school:'');}
 function _testCopyGroupKey(cls,school){return String(cls)+'||'+String(school||'');}
@@ -16341,6 +16358,14 @@ function saveTestCopySchoolTime(key,value,cls,school){
   else{delete db.settings.testCopySchoolTimes[key];delete db.settings.testCopySchoolTimeLabels[key];}
   saveDB();
 }
+function saveTestCopyStudentTime(sid,value){
+  if(!db.settings)db.settings={};
+  if(!db.settings.testCopyStudentTimes)db.settings.testCopyStudentTimes={};
+  var key=String(sid),time=String(value||'').trim();
+  if(time)db.settings.testCopyStudentTimes[key]=time;
+  else delete db.settings.testCopyStudentTimes[key];
+  saveDB();
+}
 function copyTestCopySchoolTiming(key,cls,school){
   var times=(db.settings&&db.settings.testCopySchoolTimes)||{},time=String(times[key]||'').trim();
   if(!time){showToast('Enter the school timing first',true);return;}
@@ -16351,7 +16376,9 @@ function copyAllTestCopyTimings(){
   Object.keys(times).forEach(function(key){var time=String(times[key]||'').trim();if(!time||String(key).indexOf('||')>=0)return;var cls=String(labels[key]||key);lines.push('Class '+cls+' : *'+time+'*');});
   var schoolTimes=(db.settings&&db.settings.testCopySchoolTimes)||{},schoolLabels=(db.settings&&db.settings.testCopySchoolTimeLabels)||{};
   Object.keys(schoolTimes).forEach(function(key){var time=String(schoolTimes[key]||'').trim(),label=schoolLabels[key]||{};if(!time||!label.school)return;lines.push('Class '+String(label.cls||'Other')+' '+String(label.school)+' : *'+time+'*');});
-  if(!lines.length){showToast('Enter at least one class timing first',true);return;}
+  var studentTimes=(db.settings&&db.settings.testCopyStudentTimes)||{};
+  _testCopyStudents().forEach(function(stu){var time=String(studentTimes[String(stu.id)]||'').trim();if(!time)return;lines.push(_studentDisplayName(stu)+' : *'+time+'*');});
+  if(!lines.length){showToast('Enter at least one class, school, or student timing first',true);return;}
   _testCopyClipboard("Today's class timing will be\n\n"+lines.join('\n'));
 }
 function toggleTestCopyReceived(sid,checked){
@@ -16369,6 +16396,7 @@ function resetTestCopyReceived(){
   db.settings.testCopyTimeLabels={};
   db.settings.testCopySchoolTimes={};
   db.settings.testCopySchoolTimeLabels={};
+  db.settings.testCopyStudentTimes={};
   saveDB();
   renderTestCopies();
   showToast('All marked test copies and timings have been reset');
@@ -16400,15 +16428,16 @@ function renderTestCopies(){
     var ribbonBg=isDark?'rgba(37,99,235,.34)':'#dbeafe',ribbonBorder=isDark?'rgba(96,165,250,.78)':'#93c5fd',ribbonText=isDark?'#dbeafe':'#1e3a8a';
     var classTime=String(((db.settings&&db.settings.testCopyTimes)||{})[classId]||''),safeClassId=String(classId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),safeClass=String(cls).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var schoolHtml=classKeys.sort(function(a,b){return groups[a].school.localeCompare(groups[b].school,undefined,{sensitivity:'base'});}).map(function(key,schoolIndex){
-      var group=groups[key],school=group.school,list=group.list,activeCount=list.filter(function(s){return (s.status||'active')==='active';}).length,pending=list.filter(function(s){return (s.status||'active')==='active'&&!received[String(s.id)];}).length;
+      var group=groups[key],school=group.school,list=group.list,activeCount=list.filter(function(s){return (s.status||'active')==='active';}).length,pending=list.length;
       var safeSchool=String(school).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),schoolKey=_testCopyGroupKey(classId,school),safeSchoolKey=String(schoolKey).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),schoolTime=String(((db.settings&&db.settings.testCopySchoolTimes)||{})[schoolKey]||'');
       var schoolDomId='prn-test-school-'+String(classId).replace(/[^a-z0-9_-]/gi,'_')+'-'+schoolIndex;
       var rows=list.map(function(s){
-        var checked=!!received[String(s.id)],left=s.status==='discontinued'||s.status==='inactive';
-        return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-top:1px solid var(--ibdr);cursor:pointer;color:'+(left?'#ef4444':'var(--txt)')+';font-size:13px;font-weight:'+(left?'800':'600')+'">'
-          +'<span style="min-width:0;overflow-wrap:anywhere">'+esc(_studentDisplayName(s))+(left?' <span style="font-size:10px">(LEFT)</span>':'')+'</span>'
-          +'<input type="checkbox" '+(checked?'checked ':'')+'onchange="toggleTestCopyReceived('+s.id+',this.checked)" style="width:20px;height:20px;flex:0 0 20px;accent-color:#22c55e;cursor:pointer">'
-          +'</label>';
+        var checked=!!received[String(s.id)],left=s.status==='discontinued'||s.status==='inactive',studentTime=String(((db.settings&&db.settings.testCopyStudentTimes)||{})[String(s.id)]||'');
+        return '<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-top:1px solid var(--ibdr);color:'+(left?'#ef4444':'var(--txt)')+';font-size:13px;font-weight:'+(left?'800':'600')+'">'
+          +'<span style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(_studentDisplayName(s))+(left?' <span style="font-size:10px">(LEFT)</span>':'')+'</span>'
+          +'<input type="text" value="'+esc(studentTime)+'" onchange="saveTestCopyStudentTime('+s.id+',this.value)" placeholder="Override time" aria-label="Override time for '+esc(_studentDisplayName(s))+'" style="width:100px;flex:0 0 100px;padding:6px 7px;border-radius:8px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);font-size:11px;box-sizing:border-box">'
+          +'<input type="checkbox" '+(checked?'checked ':'')+'onchange="toggleTestCopyReceived('+s.id+',this.checked)" aria-label="Mark '+esc(_studentDisplayName(s))+' test copy received" style="width:20px;height:20px;flex:0 0 20px;accent-color:#22c55e;cursor:pointer">'
+          +'</div>';
       }).join('');
       return '<div style="border:1px solid var(--bdr);border-radius:12px;margin:8px 10px;overflow:hidden;background:var(--card)">'
         +'<div onclick="toggleTestCopySchool(\''+schoolDomId+'\',this)" role="button" tabindex="0" aria-expanded="'+(_testCopyOpenSchools[schoolDomId]?'true':'false')+'" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--ibg);border-bottom:1px solid var(--ibdr);flex-wrap:wrap;cursor:pointer">'
