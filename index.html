@@ -579,10 +579,47 @@ body.light .m3-search-bar .material-symbols-outlined{color:#64748B}
     <div id="dash-hw-block" class="hidden" style="margin-top:8px">
       <div id="dash-hw-content"></div>
     </div>
+    <div id="dash-shortcuts" style="margin:18px 0 16px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--sub);margin:0 2px 9px">QUICK ACTIONS</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+        <button type="button" onclick="startAdd()" aria-label="Add a student" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(34,197,94,.13);color:var(--m3-green);font-size:23px">add_circle</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Add Student</span>
+        </button>
+        <button type="button" onclick="go('printables');setPrnMode('copies')" aria-label="Open student-list timing" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(139,92,246,.13);color:var(--m3-purple);font-size:21px">schedule</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Change Time</span>
+        </button>
+        <button type="button" onclick="go('byclass');setBcView('rank')" aria-label="Open All Students rankings" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(245,158,11,.14);color:var(--m3-orange);font-size:21px">emoji_events</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Ranking</span>
+        </button>
+        <button type="button" onclick="go('poster');pgSwitchView('chapters')" aria-label="Open Test Records" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(37,99,235,.13);color:var(--m3-blue);font-size:21px">fact_check</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Test Record</span>
+        </button>
+        <button type="button" onclick="go('printables');setPrnMode('hw')" aria-label="Open Homework Chart in Printables" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(14,165,233,.13);color:#0ea5e9;font-size:21px">menu_book</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Homework Chart</span>
+        </button>
+        <button type="button" onclick="go('report')" aria-label="Open Report" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(99,102,241,.13);color:#818cf8;font-size:21px">description</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Report</span>
+        </button>
+        <button type="button" onclick="backupToGScript(false)" aria-label="Back up now to Google Drive" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(52,211,153,.13);color:#34d399;font-size:21px">cloud_upload</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Backup Now</span>
+        </button>
+        <button type="button" onclick="go('settings')" aria-label="Open Settings" style="display:flex;align-items:center;gap:11px;min-height:68px;padding:11px;border-radius:15px;border:1px solid var(--ibdr);background:var(--card);color:var(--txt);text-align:left;cursor:pointer;box-shadow:var(--shadow-sm)">
+          <span class="material-symbols-outlined" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(148,163,184,.15);color:var(--sub);font-size:21px">settings</span>
+          <span style="font-size:13px;font-weight:800;line-height:1.2">Settings</span>
+        </button>
+      </div>
+    </div>
   </div>
   <div id="v-byclass" class="hidden" style="min-height:200px">
     <div style="display:flex;gap:7px;margin-bottom:10px">
-      <button id="bc-all-btn" onclick="setBcF('all')" style="padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;background:var(--btn);color:var(--btntxt);border:none">All</button>
+    <button id="bc-all-btn" onclick="setBcF('all')" style="padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;background:var(--btn);color:var(--btntxt);border:none">All</button>
       <button id="bc-home-btn" onclick="setBcF('home')" style="padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;background:var(--ibg);color:var(--sub);border:1px solid var(--ibdr)"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">home</span>Home</button>
       <button id="bc-city-btn" onclick="setBcF('city')" style="padding:7px 14px;border-radius:20px;font-size:13px;font-weight:bold;background:var(--ibg);color:var(--sub);border:1px solid var(--ibdr)"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:-2px;margin-right:4px">location_city</span>City</button>
     </div>
